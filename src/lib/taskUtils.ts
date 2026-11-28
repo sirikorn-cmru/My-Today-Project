@@ -18,6 +18,39 @@ export function isDueToday(task: Task, reference: Date = new Date()): boolean {
   return task.dueDate === todayISO(reference)
 }
 
+// Preset views behind the Dashboard's four summary cards. The Dashboard counts and the Tasks page
+// list both go through matchesTaskView, so a card's number always equals the rows it opens.
+export type TaskView = 'today' | 'done' | 'pending' | 'soon'
+
+export const SOON_WINDOW_DAYS = 3
+
+export const taskViewLabels: Record<TaskView, string> = {
+  today: 'งานทั้งหมดวันนี้',
+  done: 'งานวันนี้ที่เสร็จแล้ว',
+  pending: 'งานวันนี้ที่ยังไม่เสร็จ',
+  soon: `งานที่ใกล้ครบกำหนด (ภายใน ${SOON_WINDOW_DAYS} วัน)`,
+}
+
+export function isTaskView(value: string | null): value is TaskView {
+  return value === 'today' || value === 'done' || value === 'pending' || value === 'soon'
+}
+
+export function matchesTaskView(task: Task, view: TaskView, reference: Date = new Date()): boolean {
+  if (task.inInbox) return false
+  switch (view) {
+    case 'today':
+      return isDueToday(task, reference)
+    case 'done':
+      return isDueToday(task, reference) && task.status === 'Done'
+    case 'pending':
+      return isDueToday(task, reference) && task.status !== 'Done'
+    case 'soon': {
+      const diff = daysUntil(task.dueDate, reference)
+      return diff > 0 && diff <= SOON_WINDOW_DAYS && task.status !== 'Done'
+    }
+  }
+}
+
 export function dueLabel(task: Task, reference: Date = new Date()): string {
   const diff = daysUntil(task.dueDate, reference)
   if (diff < 0) return `เลยกำหนด ${task.dueTime}`

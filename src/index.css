@@ -1,3 +1,102 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Theme tokens: `data-theme` on <html> is set by useTheme (and by the inline script in
+   index.html before first paint, to avoid a light flash for dark users). */
+:root {
+  color-scheme: light;
+  --slate-50: 248 250 252;
+  --slate-100: 241 245 249;
+  --slate-200: 226 232 240;
+  --slate-300: 203 213 225;
+  --slate-400: 148 163 184;
+  --slate-500: 100 116 139;
+  --slate-600: 71 85 105;
+  --slate-700: 51 65 85;
+  --slate-800: 30 41 59;
+  --slate-900: 15 23 42;
+  --surface: 255 255 255;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  /* Scale is inverted: "50" is the page background, "900" is the primary text colour. */
+  --slate-50: 11 17 32;
+  --slate-100: 30 41 59;
+  --slate-200: 51 65 85;
+  --slate-300: 71 85 105;
+  --slate-400: 148 163 184;
+  --slate-500: 148 163 184;
+  --slate-600: 203 213 225;
+  --slate-700: 226 232 240;
+  --slate-800: 241 245 249;
+  --slate-900: 248 250 252;
+  --surface: 21 30 49;
+}
+
+body {
+  background-color: rgb(var(--slate-50));
+  color: rgb(var(--slate-900));
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* `bg-white` is used both as a card surface and (via text-white) never as text, so it can be
+   safely remapped; `text-white` on blue headers/buttons is left untouched on purpose. */
+[data-theme='dark'] .bg-white {
+  background-color: rgb(var(--surface));
+}
+[data-theme='dark'] .bg-white\/60 {
+  background-color: rgb(var(--surface) / 0.6);
+}
+[data-theme='dark'] .hover\:bg-slate-50:hover {
+  background-color: rgb(var(--slate-100));
+}
+
+/* Pastel status chips/banners: swap light tints for translucent dark ones. */
+[data-theme='dark'] .bg-blue-50,
+[data-theme='dark'] .bg-blue-100 {
+  background-color: rgb(59 130 246 / 0.16);
+}
+[data-theme='dark'] .bg-rose-50,
+[data-theme='dark'] .bg-rose-100 {
+  background-color: rgb(244 63 94 / 0.16);
+}
+[data-theme='dark'] .bg-amber-50,
+[data-theme='dark'] .bg-amber-100 {
+  background-color: rgb(245 158 11 / 0.16);
+}
+[data-theme='dark'] .bg-emerald-100 {
+  background-color: rgb(16 185 129 / 0.16);
+}
+[data-theme='dark'] .bg-purple-100 {
+  background-color: rgb(168 85 247 / 0.16);
+}
+[data-theme='dark'] .text-blue-700 {
+  color: rgb(147 197 253);
+}
+[data-theme='dark'] .text-blue-600 {
+  color: rgb(96 165 250);
+}
+[data-theme='dark'] .text-rose-700,
+[data-theme='dark'] .text-rose-800,
+[data-theme='dark'] .text-rose-900 {
+  color: rgb(253 164 175);
+}
+[data-theme='dark'] .text-amber-700,
+[data-theme='dark'] .text-amber-800,
+[data-theme='dark'] .text-amber-950 {
+  color: rgb(252 211 77);
+}
+[data-theme='dark'] .text-emerald-700 {
+  color: rgb(110 231 183);
+}
+[data-theme='dark'] .text-purple-700 {
+  color: rgb(216 180 254);
+}
+[data-theme='dark'] .ring-rose-200 {
+  --tw-ring-color: rgb(244 63 94 / 0.35);
+}
+[data-theme='dark'] .ring-amber-200 {
+  --tw-ring-color: rgb(245 158 11 / 0.35);
+}

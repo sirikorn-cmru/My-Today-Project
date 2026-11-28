@@ -7,7 +7,7 @@ export const emptyStateClass =
   'rounded-xl bg-white p-4 text-center text-sm text-slate-500 shadow-sm ring-1 ring-slate-200'
 
 export const inputClass =
-  'w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-400'
+  'w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-400'
 
 export const primaryButtonClass =
   'inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-700 active:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2'
@@ -27,4 +27,5 @@ export const iconButtonClass =
 export const fabButtonClass =
   'fixed bottom-20 right-5 z-10 inline-flex items-center gap-2 rounded-full bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-lg transition-colors hover:bg-blue-700 active:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2'
 
-export const pageHeaderClass = 'bg-blue-600 px-4 py-6 text-white sm:px-6'
+export const pageHeaderClass =
+  'bg-gradient-to-br from-blue-600 to-indigo-600 px-4 py-6 text-white shadow-sm dark:from-blue-700 dark:to-indigo-800 sm:px-6'

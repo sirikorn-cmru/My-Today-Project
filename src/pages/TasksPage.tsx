@@ -4,7 +4,7 @@ import { TaskCard } from '../components/TaskCard'
 import { TaskFormModal } from '../components/TaskFormModal'
 import { TaskDetailModal } from '../components/TaskDetailModal'
 import { Footer } from '../components/Footer'
-import { filterTasks, sortByDeadline, dueLabel } from '../lib/taskUtils'
+import { filterTasks, sortByDeadline, dueLabel, isTaskView, matchesTaskView, taskViewLabels } from '../lib/taskUtils'
 import { getLifeAreaName } from '../lib/lifeAreaUtils'
 import { emptyStateClass, fabButtonClass, inputClass, pageHeaderClass } from '../lib/uiClasses'
 import type { TaskFilters } from '../lib/taskUtils'
@@ -49,9 +49,13 @@ export function TasksPage({
 
   const detailTask = tasks.find((t) => t.id === detailTaskId) ?? null
 
+  const viewParam = searchParams.get('view')
+  const view = isTaskView(viewParam) ? viewParam : null
+
   const visibleTasks = useMemo(() => {
-    return sortByDeadline(filterTasks(tasks.filter((t) => !t.inInbox), filters), sortDir)
-  }, [tasks, filters, sortDir])
+    const base = tasks.filter((t) => !t.inInbox && (view === null || matchesTaskView(t, view)))
+    return sortByDeadline(filterTasks(base, filters), sortDir)
+  }, [tasks, filters, sortDir, view])
 
   useEffect(() => {
     const taskId = searchParams.get('taskId')
@@ -98,6 +102,20 @@ export function TasksPage({
       </header>
 
       <section className="space-y-2 px-4 py-4 sm:px-6">
+        {view && (
+          <div className="flex items-center justify-between gap-2 rounded-lg bg-blue-50 px-3 py-2 text-sm text-blue-700 ring-1 ring-blue-100">
+            <span>
+              กำลังแสดง: <strong>{taskViewLabels[view]}</strong> ({visibleTasks.length})
+            </span>
+            <button
+              type="button"
+              onClick={() => setSearchParams({}, { replace: true })}
+              className="rounded px-2 py-1 font-medium hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            >
+              ดูทั้งหมด ✕
+            </button>
+          </div>
+        )}
         <input
           value={filters.search}
           onChange={(e) => setFilters((f) => ({ ...f, search: e.target.value }))}

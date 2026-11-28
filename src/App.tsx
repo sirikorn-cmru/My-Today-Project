@@ -20,6 +20,7 @@ import { useLinks } from './hooks/useLinks'
 import { useNotifications } from './hooks/useNotifications'
 import { useLifeAreas } from './hooks/useLifeAreas'
 import { useProfile } from './hooks/useProfile'
+import { useTheme } from './hooks/useTheme'
 import { useCloudSync } from './hooks/useCloudSync'
 
 function App() {
@@ -55,6 +56,7 @@ function App() {
     mergeFromRemote: mergeLifeAreasFromRemote,
   } = useLifeAreas()
   const { profile, updateProfile, mergeFromRemote: mergeProfileFromRemote } = useProfile()
+  const { themePreference, setThemePreference } = useTheme()
   const [quickCaptureOpen, setQuickCaptureOpen] = useState(false)
 
   // Sprint 12 (Version 3): sync เป็น opt-in ทั้งหมด — ไม่เปิดใช้ ผู้ใช้จะไม่เห็นความ
@@ -103,11 +105,7 @@ function App() {
             <DashboardPage
               tasks={tasks}
               addTask={addTask}
-              setStatus={setStatus}
-              events={events}
-              notifications={notifications}
               unreadCount={unreadCount}
-              markRead={markRead}
               lifeAreas={lifeAreas}
             />
           }
@@ -222,6 +220,8 @@ function App() {
             <ProfilePage
               profile={profile}
               updateProfile={updateProfile}
+              themePreference={themePreference}
+              setThemePreference={setThemePreference}
               user={cloudSync.user}
               authLoading={cloudSync.authLoading}
               authError={cloudSync.authError}
@@ -231,11 +231,6 @@ function App() {
               resetPassword={cloudSync.resetPassword}
               signOutUser={cloudSync.signOutUser}
               clearAuthError={cloudSync.clearAuthError}
-              syncEnabled={cloudSync.syncEnabled}
-              setSyncEnabled={cloudSync.setSyncEnabled}
-              syncStatus={cloudSync.syncStatus}
-              syncError={cloudSync.syncError}
-              clearSyncError={cloudSync.clearSyncError}
             />
           }
         />
@@ -247,9 +242,10 @@ function App() {
         type="button"
         onClick={() => setQuickCaptureOpen(true)}
         aria-label="+ Add to My Today"
-        className="fixed bottom-20 left-5 z-10 inline-flex items-center gap-2 rounded-full bg-slate-900 px-5 py-3 text-sm font-semibold text-white shadow-lg transition-colors hover:bg-slate-800 active:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 focus-visible:ring-offset-2"
+        title="Add to My Today — บันทึกด่วน"
+        className="fixed bottom-20 left-4 z-10 inline-flex h-12 w-12 items-center justify-center rounded-full bg-slate-900 text-xl text-white shadow-lg transition-colors hover:bg-slate-800 active:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 focus-visible:ring-offset-2 dark:bg-blue-500 dark:hover:bg-blue-400 dark:active:bg-blue-600"
       >
-        <span aria-hidden>⚡</span> Add to My Today
+        <span aria-hidden>⚡</span>
       </button>
       <QuickCaptureModal
         open={quickCaptureOpen}
@@ -264,7 +260,7 @@ function App() {
         addLink={addLink}
       />
 
-      <NavBar unreadCount={unreadCount} inboxCount={inboxCount} />
+      <NavBar inboxCount={inboxCount} />
     </>
   )
 }

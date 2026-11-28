@@ -9,12 +9,14 @@ import {
   primaryButtonClass,
   secondaryButtonClass,
 } from '../lib/uiClasses'
-import type { SyncStatus } from '../hooks/useCloudSync'
+import type { ThemePreference } from '../hooks/useTheme'
 import type { Profile } from '../types'
 
 interface ProfilePageProps {
   profile: Profile
   updateProfile: (profile: Profile) => void
+  themePreference: ThemePreference
+  setThemePreference: (next: ThemePreference) => void
   user: User | null
   authLoading: boolean
   authError: string | null
@@ -24,23 +26,19 @@ interface ProfilePageProps {
   resetPassword: (email: string) => Promise<boolean>
   signOutUser: () => void
   clearAuthError: () => void
-  syncEnabled: boolean
-  setSyncEnabled: (next: boolean) => void
-  syncStatus: SyncStatus
-  syncError: string | null
-  clearSyncError: () => void
 }
 
-const syncStatusLabel: Record<SyncStatus, string> = {
-  idle: 'ยังไม่ได้ sync',
-  syncing: 'กำลัง sync...',
-  success: 'sync สำเร็จ',
-  error: 'sync ผิดพลาด',
-}
+const themeOptions: { value: ThemePreference; label: string; icon: string }[] = [
+  { value: 'light', label: 'สว่าง', icon: '☀️' },
+  { value: 'dark', label: 'มืด', icon: '🌙' },
+  { value: 'system', label: 'ตามระบบ', icon: '💻' },
+]
 
 export function ProfilePage({
   profile,
   updateProfile,
+  themePreference,
+  setThemePreference,
   user,
   authLoading,
   authError,
@@ -50,11 +48,6 @@ export function ProfilePage({
   resetPassword,
   signOutUser,
   clearAuthError,
-  syncEnabled,
-  setSyncEnabled,
-  syncStatus,
-  syncError,
-  clearSyncError,
 }: ProfilePageProps) {
   const [form, setForm] = useState<Profile>(profile)
   const [saved, setSaved] = useState(false)
@@ -118,10 +111,37 @@ export function ProfilePage({
           แม้ signed in แล้วก็ตาม (Business Rule 2) ผู้ใช้ที่ไม่สนใจฟีเจอร์นี้จะไม่เห็น
           ความเปลี่ยนแปลงพฤติกรรมใดๆ นอกจากการ์ดนี้ */}
       <div className="px-4 pt-4 sm:px-6">
+        <div className={`${cardClass} mb-4`}>
+          <h2 className="text-sm font-semibold text-slate-900">ธีม</h2>
+          <p className="mt-1 text-xs text-slate-500">เลือกการแสดงผลที่สบายตา — ค่านี้เก็บไว้เฉพาะในเครื่องนี้</p>
+          <div role="radiogroup" aria-label="ธีม" className="mt-3 grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1">
+            {themeOptions.map((opt) => {
+              const selected = themePreference === opt.value
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() => setThemePreference(opt.value)}
+                  className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+                    selected
+                      ? 'bg-white text-blue-600 shadow-sm'
+                      : 'text-slate-500 hover:text-slate-700'
+                  }`}
+                >
+                  <span aria-hidden>{opt.icon}</span>
+                  {opt.label}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
         <div className={cardClass}>
-          <h2 className="text-sm font-semibold text-slate-900">Cloud Sync</h2>
+          <h2 className="text-sm font-semibold text-slate-900">บัญชีผู้ใช้</h2>
           <p className="mt-1 text-xs text-slate-500">
-            สำรองข้อมูล/sync ข้ามอุปกรณ์ผ่าน Google Account — ปิดโดยค่าเริ่มต้น เปิดเองได้ ข้อมูลยังอยู่ในเครื่องเหมือนเดิมเสมอ
+            ลงชื่อเข้าใช้เพื่อใช้สแกนจากรูปภาพ — ข้อมูลของคุณยังอยู่ในเครื่องนี้เสมอ
           </p>
 
           {authError && (
@@ -260,34 +280,6 @@ export function ProfilePage({
                 ลงชื่อเข้าใช้แล้ว: <span className="font-medium">{user.displayName ?? user.email}</span>
               </p>
 
-              <label className="flex items-center gap-2 text-sm text-slate-700">
-                <input
-                  type="checkbox"
-                  checked={syncEnabled}
-                  onChange={(e) => setSyncEnabled(e.target.checked)}
-                  className="h-4 w-4 rounded border-slate-300 text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-                />
-                เปิดใช้ Cloud Sync
-              </label>
-
-              {syncEnabled && (
-                <p className="text-xs text-slate-500">
-                  สถานะ: <span className="font-medium text-slate-700">{syncStatusLabel[syncStatus]}</span>
-                </p>
-              )}
-
-              {syncError && (
-                <div
-                  role="alert"
-                  className="flex items-start justify-between gap-2 rounded-lg bg-rose-50 p-3 text-sm text-rose-700 ring-1 ring-rose-200"
-                >
-                  <span>{syncError}</span>
-                  <button type="button" onClick={clearSyncError} className={dangerLinkButtonClass}>
-                    ปิด
-                  </button>
-                </div>
-              )}
-
               <button type="button" onClick={signOutUser} className={`w-full ${secondaryButtonClass}`}>
                 ออกจากระบบ
               </button>
@@ -352,71 +344,6 @@ export function ProfilePage({
                 type="email"
                 value={form.email}
                 onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-                className={`mt-1 ${inputClass}`}
-              />
-            </div>
-          </div>
-        </div>
-
-        <div className={cardClass}>
-          <h2 className="text-sm font-semibold text-slate-900">ข้อมูลเสริม (ไม่บังคับ)</h2>
-          <p className="mt-1 text-xs text-slate-500">
-            กรอกเฉพาะส่วนที่เกี่ยวข้องกับคุณ — สำหรับนักศึกษาใช้ Student ID/Faculty/Major, สำหรับพนักงานใช้
-            Organization/Position ไม่ต้องกรอกทั้งหมด
-          </p>
-          <div className="mt-3 grid grid-cols-2 gap-3">
-            <div>
-              <label htmlFor="profile-student-id" className="text-xs font-medium text-slate-500">
-                Student ID
-              </label>
-              <input
-                id="profile-student-id"
-                value={form.studentId}
-                onChange={(e) => setForm((f) => ({ ...f, studentId: e.target.value }))}
-                className={`mt-1 ${inputClass}`}
-              />
-            </div>
-            <div>
-              <label htmlFor="profile-faculty" className="text-xs font-medium text-slate-500">
-                Faculty
-              </label>
-              <input
-                id="profile-faculty"
-                value={form.faculty}
-                onChange={(e) => setForm((f) => ({ ...f, faculty: e.target.value }))}
-                className={`mt-1 ${inputClass}`}
-              />
-            </div>
-            <div>
-              <label htmlFor="profile-major" className="text-xs font-medium text-slate-500">
-                Major
-              </label>
-              <input
-                id="profile-major"
-                value={form.major}
-                onChange={(e) => setForm((f) => ({ ...f, major: e.target.value }))}
-                className={`mt-1 ${inputClass}`}
-              />
-            </div>
-            <div>
-              <label htmlFor="profile-organization" className="text-xs font-medium text-slate-500">
-                Organization
-              </label>
-              <input
-                id="profile-organization"
-                value={form.organization}
-                onChange={(e) => setForm((f) => ({ ...f, organization: e.target.value }))}
-                className={`mt-1 ${inputClass}`}
-              />
-            </div>
-            <div className="col-span-2">
-              <label htmlFor="profile-position" className="text-xs font-medium text-slate-500">
-                Position
-              </label>
-              <input
-                id="profile-position"
-                value={form.position}
-                onChange={(e) => setForm((f) => ({ ...f, position: e.target.value }))}
                 className={`mt-1 ${inputClass}`}
               />
             </div>

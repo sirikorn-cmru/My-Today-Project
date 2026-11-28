@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import type { LifeArea, Task, TaskStatus } from '../types'
 import { TaskCard } from './TaskCard'
 import { getLifeAreaName } from '../lib/lifeAreaUtils'
@@ -12,7 +13,15 @@ interface TodayTasksProps {
 export function TodayTasks({ tasks, lifeAreas, onStatusChange }: TodayTasksProps) {
   return (
     <section className="px-4 py-4 sm:px-6">
-      <h2 className="text-base font-semibold text-slate-900">งานของวันนี้</h2>
+      <div className="flex items-center justify-between">
+        <h2 className="text-base font-semibold text-slate-900">งานของวันนี้</h2>
+        <Link
+          to="/timeline"
+          className="rounded text-sm font-medium text-blue-600 transition-colors hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+        >
+          ดู Timeline →
+        </Link>
+      </div>
       <ul className="mt-3 space-y-2">
         {tasks.map((task) => (
           <TaskCard

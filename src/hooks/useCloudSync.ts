@@ -30,6 +30,8 @@ async function loadCloudSync() {
 import { useAuth } from './useAuth'
 
 const SYNC_ENABLED_KEY = 'my-today:sync-enabled'
+// Flip to true to bring back the Cloud Sync toggle (and its saved on/off state) in ProfilePage.
+export const CLOUD_SYNC_UI_VISIBLE = false
 const PUSH_DEBOUNCE_MS = 800
 
 export type SyncStatus = 'idle' | 'syncing' | 'success' | 'error'
@@ -58,7 +60,9 @@ export function useCloudSync(entities: CloudSyncEntities) {
   const auth = useAuth()
   const { user } = auth
 
-  const [syncEnabled, setSyncEnabledState] = useState<boolean>(() => readJSON(SYNC_ENABLED_KEY, false))
+  // The sync toggle is hidden from the UI (ProfilePage), so a previously saved "on" must not keep
+  // pushing data silently with no way to turn it off — start every session with sync off.
+  const [syncEnabled, setSyncEnabledState] = useState<boolean>(() => CLOUD_SYNC_UI_VISIBLE && readJSON(SYNC_ENABLED_KEY, false))
   const [syncStatus, setSyncStatus] = useState<SyncStatus>('idle')
   const [syncError, setSyncError] = useState<string | null>(null)
   const hasPulledRef = useRef(false)

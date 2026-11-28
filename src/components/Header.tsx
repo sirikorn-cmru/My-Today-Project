@@ -23,6 +23,9 @@ export function Header({ today, unreadCount = 0 }: HeaderProps) {
           <p className="mt-1 text-sm text-blue-100">{dateLabel}</p>
         </div>
         <div className="flex items-center gap-2">
+          <Link to="/timeline" className={iconButtonClass} aria-label="Timeline" title="Timeline">
+            <span aria-hidden>🕒</span>
+          </Link>
           <Link to="/life-areas" className={iconButtonClass} aria-label="Life Areas">
             <span aria-hidden>🗂️</span>
           </Link>
