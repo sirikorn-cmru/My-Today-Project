@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react'
-import type { FileRecord, FileRecordInput, LifeArea, Task } from '../types'
+import type { FileRecord, FileRecordInput, Task } from '../types'
 import { inputClass, primaryButtonClass, secondaryButtonClass } from '../lib/uiClasses'
 import { ModalShell } from './ModalShell'
 
 interface FileFormModalProps {
   open: boolean
   tasks: Task[]
-  lifeAreas: LifeArea[]
   onClose: () => void
   onSubmit: (input: FileRecordInput) => void
   // Edit/organize mode: ปรับชื่อ/หมวดหมู่/Life Area ของไฟล์ที่มีอยู่แล้ว (ไม่เลือกไฟล์ใหม่)
@@ -23,7 +22,6 @@ interface FileFormModalProps {
 export function FileFormModal({
   open,
   tasks,
-  lifeAreas,
   onClose,
   onSubmit,
   initialFile,
@@ -163,25 +161,6 @@ export function FileFormModal({
               placeholder="เช่น เอกสาร, รูปภาพ"
               className={`mt-1 ${inputClass}`}
             />
-          </div>
-
-          <div>
-            <label htmlFor="file-life-area" className="text-xs font-medium text-slate-500">
-              Life Area
-            </label>
-            <select
-              id="file-life-area"
-              value={lifeAreaId}
-              onChange={(e) => setLifeAreaId(e.target.value)}
-              className={`mt-1 ${inputClass}`}
-            >
-              <option value="">ไม่ระบุ</option>
-              {lifeAreas.map((la) => (
-                <option key={la.id} value={la.id}>
-                  {la.name}
-                </option>
-              ))}
-            </select>
           </div>
 
           {!quickCapture && tasks.length > 0 && (

@@ -4,7 +4,6 @@ import type {
   CalendarEventInput,
   FileRecordInput,
   InboxKind,
-  LifeArea,
   LinkInput,
   NoteInput,
   Task,
@@ -23,7 +22,6 @@ import { primaryButtonClass, secondaryButtonClass } from '../lib/uiClasses'
 interface QuickCaptureModalProps {
   open: boolean
   onClose: () => void
-  lifeAreas: LifeArea[]
   tasks: Task[]
   user: User | null
   addTask: (input: TaskInput) => void
@@ -57,7 +55,6 @@ type CaptureMode = 'choose' | 'manual' | 'scan'
 export function QuickCaptureModal({
   open,
   onClose,
-  lifeAreas,
   tasks,
   user,
   addTask,
@@ -260,7 +257,6 @@ export function QuickCaptureModal({
           open
           quickCapture
           tasks={tasks}
-          lifeAreas={lifeAreas}
           onClose={handleClose}
           onSubmit={(input) => {
             addFile(input)
@@ -272,7 +268,6 @@ export function QuickCaptureModal({
         <NoteFormModal
           open
           quickCapture
-          lifeAreas={lifeAreas}
           onClose={handleClose}
           onSubmit={(input) => {
             addNote(input)
@@ -284,7 +279,6 @@ export function QuickCaptureModal({
         <LinkFormModal
           open
           quickCapture
-          lifeAreas={lifeAreas}
           onClose={handleClose}
           onSubmit={(input) => {
             addLink(input)

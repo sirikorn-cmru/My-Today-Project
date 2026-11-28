@@ -383,7 +383,6 @@ export function InboxPage({
         open={organizingFileId !== null}
         initialFile={organizingFile}
         tasks={tasks}
-        lifeAreas={lifeAreas}
         onClose={() => setOrganizingFileId(null)}
         onSubmit={() => {}}
         onUpdate={(id, patch) => {
@@ -394,7 +393,6 @@ export function InboxPage({
       <NoteFormModal
         open={noteModalOpen}
         initialNote={editingNote}
-        lifeAreas={lifeAreas}
         onClose={() => setNoteModalOpen(false)}
         onSubmit={(input) => {
           if (editingNote) updateNote(editingNote.id, input)
@@ -405,7 +403,6 @@ export function InboxPage({
       <LinkFormModal
         open={linkModalOpen}
         initialLink={editingLink}
-        lifeAreas={lifeAreas}
         onClose={() => setLinkModalOpen(false)}
         onSubmit={(input) => {
           if (editingLink) updateLink(editingLink.id, input)

@@ -249,7 +249,6 @@ function App() {
       <QuickCaptureModal
         open={quickCaptureOpen}
         onClose={() => setQuickCaptureOpen(false)}
-        lifeAreas={lifeAreas}
         tasks={tasks}
         user={cloudSync.user}
         addTask={addTask}

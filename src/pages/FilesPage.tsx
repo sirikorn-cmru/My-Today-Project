@@ -144,7 +144,6 @@ export function FilesPage({
       <FileFormModal
         open={formOpen}
         tasks={tasks}
-        lifeAreas={lifeAreas}
         onClose={() => setFormOpen(false)}
         onSubmit={(input) => {
           addFile(input)

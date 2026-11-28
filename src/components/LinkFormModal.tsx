@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react'
-import type { LifeArea, Link, LinkInput } from '../types'
+import type { Link, LinkInput } from '../types'
 import { inputClass, primaryButtonClass, secondaryButtonClass } from '../lib/uiClasses'
 import { ModalShell } from './ModalShell'
 
 interface LinkFormModalProps {
   open: boolean
   initialLink?: Link | null
-  lifeAreas: LifeArea[]
   onClose: () => void
   onSubmit: (input: LinkInput) => void
   // Quick Capture mode (Sprint 8): ชื่ออย่างเดียวก็บันทึกได้ — URL/Life Area ไปเติมทีหลังได้
@@ -15,7 +14,7 @@ interface LinkFormModalProps {
 
 const emptyForm: LinkInput = { title: '', url: '', lifeAreaId: '', inInbox: false }
 
-export function LinkFormModal({ open, initialLink, lifeAreas, onClose, onSubmit, quickCapture }: LinkFormModalProps) {
+export function LinkFormModal({ open, initialLink, onClose, onSubmit, quickCapture }: LinkFormModalProps) {
   const [form, setForm] = useState<LinkInput>(emptyForm)
 
   useEffect(() => {
@@ -78,25 +77,6 @@ export function LinkFormModal({ open, initialLink, lifeAreas, onClose, onSubmit,
               placeholder="https://..."
               className={`mt-1 ${inputClass}`}
             />
-          </div>
-
-          <div>
-            <label htmlFor="link-life-area" className="text-xs font-medium text-slate-500">
-              Life Area
-            </label>
-            <select
-              id="link-life-area"
-              value={form.lifeAreaId}
-              onChange={(e) => setForm((f) => ({ ...f, lifeAreaId: e.target.value }))}
-              className={`mt-1 ${inputClass}`}
-            >
-              <option value="">ไม่ระบุ</option>
-              {lifeAreas.map((la) => (
-                <option key={la.id} value={la.id}>
-                  {la.name}
-                </option>
-              ))}
-            </select>
           </div>
         </div>
 
