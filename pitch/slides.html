@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>My Today — Demo Day</title>
+<style>
+  :root {
+    --bg: #0b1120; --card: #151e31; --ink: #f8fafc; --soft: #94a3b8;
+    --blue: #3b82f6; --indigo: #6366f1; --lime: #a3e635; --amber: #fbbf24; --rose: #fb7185;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--bg); color: var(--ink); font-family: 'Noto Sans Thai', 'Segoe UI', Tahoma, sans-serif; overflow: hidden; }
+  .deck { position: relative; width: 100vw; height: 100vh; }
+  .slide {
+    position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center;
+    padding: 6vh 8vw; opacity: 0; transform: translateY(24px); pointer-events: none;
+    transition: opacity .5s ease, transform .5s ease;
+    background: radial-gradient(1200px 600px at 85% -10%, rgba(99,102,241,.35), transparent 60%),
+                radial-gradient(900px 500px at -10% 110%, rgba(59,130,246,.25), transparent 60%), var(--bg);
+  }
+  .slide.active { opacity: 1; transform: none; pointer-events: auto; }
+  .tag { align-self: flex-start; font-size: clamp(12px, 1.4vw, 18px); letter-spacing: .08em; text-transform: uppercase;
+         color: var(--lime); border: 1.5px solid var(--lime); border-radius: 999px; padding: .3em .9em; margin-bottom: 2.5vh; }
+  h1 { font-size: clamp(36px, 6.4vw, 92px); line-height: 1.1; letter-spacing: -.01em; }
+  h2 { font-size: clamp(28px, 4.4vw, 64px); line-height: 1.15; margin-bottom: 3vh; }
+  p, li { font-size: clamp(16px, 2.1vw, 30px); line-height: 1.5; color: #dbe4f3; }
+  .grad { background: linear-gradient(90deg, var(--blue), var(--indigo), #a78bfa); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { color: var(--soft); margin-top: 2vh; }
+  .grid { display: grid; gap: 2vw; margin-top: 2vh; }
+  .g2 { grid-template-columns: repeat(2, 1fr); } .g3 { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: repeat(4, 1fr); }
+  .card { background: var(--card); border: 1px solid #243049; border-radius: 18px; padding: 2.2vh 1.6vw; }
+  .card b { display: block; font-size: clamp(14px, 1.5vw, 22px); color: var(--soft); margin-bottom: .6vh; font-weight: 500; }
+  .big { font-size: clamp(32px, 5vw, 72px); font-weight: 700; line-height: 1.1; }
+  .fill { background: rgba(251,191,36,.14); color: var(--amber); border: 1px dashed var(--amber); border-radius: 8px; padding: 0 .35em; font-weight: 600; white-space: nowrap; }
+  .pill { display: inline-block; border-radius: 999px; padding: .15em .7em; font-size: clamp(12px, 1.3vw, 18px); margin-right: .5em; font-weight: 600; }
+  .p-ok { background: rgba(163,230,53,.15); color: var(--lime); } .p-no { background: rgba(251,113,133,.15); color: var(--rose); }
+  .crit { position: absolute; right: 4vw; bottom: 4vh; font-size: clamp(12px, 1.3vw, 18px); color: var(--soft); }
+  .nav { position: fixed; left: 0; right: 0; bottom: 0; height: 4px; background: #1b2640; }
+  .nav i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--blue), var(--indigo)); transition: width .4s ease; }
+  .hint { position: fixed; left: 2vw; bottom: 2vh; font-size: 13px; color: #475569; }
+  /* motion: staged reveal on the active slide */
+  .slide .rise { opacity: 0; transform: translateY(18px); }
+  .slide.active .rise { animation: rise .6s ease forwards; }
+  .slide.active .rise:nth-child(2) { animation-delay: .1s; } .slide.active .rise:nth-child(3) { animation-delay: .2s; }
+  .slide.active .rise:nth-child(4) { animation-delay: .3s; } .slide.active .rise:nth-child(5) { animation-delay: .4s; }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  .pulse { animation: pulse 2.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { transform: scale(1.04); } }
+  @media (prefers-reduced-motion: reduce) { .slide, .slide .rise { transition: none; animation: none !important; opacity: 1; transform: none; } }
+  @media (max-width: 700px) { .g2, .g3, .g4 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<!--
+  สไลด์ 6 แผ่น: ← → / เว้นวรรค เปลี่ยนแผ่น · F เต็มจอ
+  ช่องสีเหลืองประ = ข้อมูลจริงที่ต้องเติม (ค้นหา "ใส่" แล้วแทนที่ก่อนฉายจริง) ห้ามปล่อยให้เหลือบนเวที
+-->
+<div class="deck" id="deck">
+
+  <section class="slide active">
+    <span class="tag rise">RAISE-2 Demo Day</span>
+    <h1 class="rise"><span class="grad">My Today</span></h1>
+    <p class="rise" style="margin-top:2vh">One Life, One Workspace — เปิดแอปแล้วรู้ทันทีว่า <b>วันนี้ต้องทำอะไร</b></p>
+    <p class="sub rise"><span class="fill">[ชื่อทีม/ผู้นำเสนอ]</span> · <span class="fill">[ลำดับที่]</span></p>
+  </section>
+
+  <section class="slide">
+    <span class="tag rise">ปัญหา · เกณฑ์ ก</span>
+    <h2 class="rise">คนไม่ได้ขาดแอป <span class="grad">แต่ข้อมูลชีวิตกระจายเกินไป</span></h2>
+    <div class="grid g3 rise">
+      <div class="card"><b>กำหนดส่ง</b><p>อยู่ในแชต</p></div>
+      <div class="card"><b>นัดหมาย</b><p>อยู่ในปฏิทิน</p></div>
+      <div class="card"><b>ประกาศกิจกรรม</b><p>อยู่ในรูปภาพ</p></div>
+    </div>
+    <div class="grid g2 rise" style="margin-top:3vh">
+      <div class="card"><b>สัมภาษณ์</b><div class="big"><span class="fill">[__]</span> คน</div></div>
+      <div class="card"><b>เคยพลาดเพราะข้อมูลกระจาย</b><div class="big"><span class="fill">[__ ใน __]</span></div></div>
+    </div>
+    <div class="crit">ก ปัญหาและประโยชน์ · 20</div>
+  </section>
+
+  <section class="slide">
+    <span class="tag rise">Design Thinking · เกณฑ์ ก</span>
+    <h2 class="rise">เล่าเป็น<span class="grad">หลักฐาน</span> ไม่ใช่ทฤษฎี</h2>
+    <div class="grid g4 rise">
+      <div class="card"><b>Empathize</b><p>คุย <span class="fill">[__]</span> คน <span class="fill">[กลุ่ม]</span></p></div>
+      <div class="card"><b>Define</b><p>เขาต้องการ <span class="fill">[…]</span> เพราะ <span class="fill">[…]</span></p></div>
+      <div class="card"><b>Prototype</b><p>ลอง <span class="fill">[__]</span> แบบ เลือกแบบนี้เพราะ <span class="fill">[…]</span></p></div>
+      <div class="card"><b>Test</b><p>ให้ <span class="fill">[__]</span> คนลอง แก้ <span class="fill">[…]</span></p></div>
+    </div>
+    <div class="crit">ก ปัญหาและประโยชน์ · 20</div>
+  </section>
+
+  <section class="slide">
+    <span class="tag rise">ระบบจริง · เกณฑ์ ข · ค</span>
+    <h2 class="rise">▶ ดูระบบทำงานตั้งแต่ต้นจนจบ <span class="grad">60 วินาที</span></h2>
+    <div class="card rise pulse" style="text-align:center;padding:8vh 2vw">
+      <div class="big" style="font-size:clamp(40px,7vw,100px)">▶</div>
+      <p class="sub">เล่นคลิป <span class="fill">[ชื่อไฟล์ RAISE2-__-__-MyToday.mp4]</span></p>
+    </div>
+    <p class="sub rise">Dashboard 4 การ์ด → ⚡ สแกนโปสเตอร์ → Timeline</p>
+    <div class="crit">ข ระบบใช้งานได้จริง · 30 &nbsp;|&nbsp; ค การใช้ AI · 15</div>
+  </section>
+
+  <section class="slide">
+    <span class="tag rise">AI + ผลลัพธ์ · เกณฑ์ ค · ก</span>
+    <h2 class="rise">AI <span class="grad">ช่วยกรอก</span> คนเป็นผู้ตัดสิน</h2>
+    <div class="grid g2 rise">
+      <div class="card">
+        <b>AI ทำอะไร</b>
+        <p>อ่านรูป → ดึง ชื่อ · วันที่ · เวลา · สถานที่ (แปลง พ.ศ. → ค.ศ. ให้เอง)</p>
+        <p style="margin-top:1vh"><span class="pill p-ok">ผู้ใช้ตรวจ+กดบันทึกเอง</span><span class="pill p-ok">ไม่เก็บรูป</span><span class="pill p-ok">คีย์ AI อยู่ฝั่งเซิร์ฟเวอร์</span></p>
+      </div>
+      <div class="card">
+        <b>เวลาเพิ่มกิจกรรม (วัดจริง <span class="fill">[__]</span> คน)</b>
+        <div class="big"><span class="fill">[__]</span> → <span class="fill">[__]</span> วิ</div>
+        <p class="sub">ด้วยมือ → สแกนโปสเตอร์</p>
+      </div>
+    </div>
+    <p class="sub rise"><span class="pill p-no">ระวัง</span>รูปอาจมีข้อมูลส่วนบุคคล · ต้องล็อกอินก่อนใช้</p>
+    <div class="crit">ค การใช้ AI · 15 &nbsp;|&nbsp; ก ปัญหาและประโยชน์ · 20</div>
+  </section>
+
+  <section class="slide">
+    <span class="tag rise">ใช้ต่อ + ปิด · เกณฑ์ ง · จ</span>
+    <h2 class="rise">ก้าวต่อไป: <span class="grad"><span class="fill">[ทาง ก องค์กร / ทาง ข ธุรกิจ — เลือกทางเดียว]</span></span></h2>
+    <div class="grid g3 rise">
+      <div class="card"><b>ใคร</b><p><span class="fill">[กลุ่มผู้ใช้]</span></p></div>
+      <div class="card"><b>ได้อะไร / จ่ายอย่างไร</b><p><span class="fill">[ประหยัด __ / แผนราคา]</span></p></div>
+      <div class="card"><b>ก้าวแรก</b><p><span class="fill">[ทำอะไร ภายในเมื่อไร]</span></p></div>
+    </div>
+    <p class="rise" style="margin-top:3vh">เหลือคำถามเดียวทุกเช้า: <b class="grad">วันนี้ต้องทำอะไร</b></p>
+    <p class="sub rise">สิ่งที่ขอ: <span class="fill">[สิ่งเดียว]</span></p>
+    <div class="crit">ง การนำไปใช้ต่อ · 15 &nbsp;|&nbsp; จ การนำเสนอ · 20</div>
+  </section>
+
+</div>
+<div class="nav"><i id="bar"></i></div>
+<div class="hint">← → เปลี่ยนแผ่น · F เต็มจอ</div>
+
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  const bar = document.getElementById('bar');
+  let i = 0;
+  function go(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    bar.style.width = ((i + 1) / slides.length) * 100 + '%';
+    history.replaceState(null, '', '#' + (i + 1));
+  }
+  document.addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(i + 1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(i - 1); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(slides.length - 1);
+    else if (e.key.toLowerCase() === 'f') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+  });
+  document.addEventListener('click', (e) => go(e.clientX > innerWidth / 2 ? i + 1 : i - 1));
+  go(Number(location.hash.slice(1)) - 1 || 0);
+</script>
+</body>
+</html>
