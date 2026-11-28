@@ -33,10 +33,11 @@
 
 ### Version 3 (Sprint 12 เป็นต้นไป) — เปิดผ่าน requirement intake หลัง Freeze
 เพิ่มความสามารถที่แตะภายนอกเครื่องผู้ใช้เป็นครั้งแรก โดยยังคง "opt-in" และไม่กระทบผู้ใช้ที่ไม่เปิดใช้:
-- **Sprint 12 — Cloud Sync:** sync ข้อมูลข้ามอุปกรณ์แบบ opt-in ผ่าน Firebase Authentication (Google Sign-In) + Cloud Firestore — **เสร็จสมบูรณ์ ยืนยันจริงแล้ว** ทั้งการ sync ข้ามอุปกรณ์และ Security Rules ผ่าน Firestore Emulator
-- **Sprint 13 — Smart Capture from Image:** ให้ AI (Google Gemini vision) อ่านรูปภาพ (เช่น โปสเตอร์งาน) มาเติมฟอร์มสร้างกิจกรรมให้อัตโนมัติ ผ่าน Vercel Serverless Function ที่เก็บ API key ไว้ฝั่ง server — ต้อง sign in ก่อนใช้ (ฟีเจอร์แรกที่ปิดกั้นด้วยการล็อกอิน) — **โค้ดเสร็จแล้ว รอตั้งค่า `GEMINI_API_KEY` บน Vercel ก่อนยืนยัน Gate ให้ครบ**
+- **Sprint 12 — Cloud Sync:** sync ข้อมูลข้ามอุปกรณ์แบบ opt-in ผ่าน Firebase Authentication (Google Sign-In) + Cloud Firestore — **เสร็จสมบูรณ์ ยืนยันจริงแล้ว** ทั้งการ sync ข้ามอุปกรณ์และ Security Rules ผ่าน Firestore Emulator — **แต่ตั้งแต่ Sprint 16 (2026-11-28) สวิตช์เปิด/ปิด sync ถูกซ่อนจาก UI และ sync ถูกบังคับปิดทุกครั้งที่เปิดแอป** (โค้ดและ `firestore.rules` ยังอยู่ครบ เปิดกลับได้ด้วยค่าคงที่ `CLOUD_SYNC_UI_VISIBLE`)
+- **Sprint 13 — Smart Capture from Image:** ให้ AI (Google Gemini vision) อ่านรูปภาพ (เช่น โปสเตอร์งาน) มาเติมฟอร์มสร้างกิจกรรมให้อัตโนมัติ ผ่าน Vercel Serverless Function ที่เก็บ API key ไว้ฝั่ง server — ต้อง sign in ก่อนใช้ (ฟีเจอร์แรกที่ปิดกั้นด้วยการล็อกอิน) — **เสร็จสมบูรณ์ ยืนยันจริงแล้ว (2026-09-20)** กับ endpoint บน production ครบทั้ง 5 เกณฑ์ของ Gate
 - **Sprint 14 — Email/Password Login:** เพิ่มวิธีล็อกอินด้วยอีเมล/รหัสผ่านเป็นทางเลือกที่สอง คู่กับ Google Sign-In เดิม — **เสร็จสมบูรณ์ ยืนยันจริงแล้ว**
-- **Sprint 15 — Smart Capture from Image สำหรับ Task:** ขยาย Smart Capture ของ Sprint 13 (เดิมใช้ได้เฉพาะกิจกรรม) ให้ใช้กับ Quick Capture ประเภท "งาน (Task)" ได้ด้วย พร้อมเพิ่มฟิลด์ "สถานที่" ให้ Task — รีใช้ AI/Serverless Function เดิมทั้งหมด **โค้ดเสร็จแล้ว รอตั้งค่า `GEMINI_API_KEY` บน Vercel เหมือน Sprint 13 ก่อนยืนยัน Gate ให้ครบ**
+- **Sprint 15 — Smart Capture from Image สำหรับ Task:** ขยาย Smart Capture ของ Sprint 13 (เดิมใช้ได้เฉพาะกิจกรรม) ให้ใช้กับ Quick Capture ประเภท "งาน (Task)" ได้ด้วย พร้อมเพิ่มฟิลด์ "สถานที่" ให้ Task — รีใช้ AI/Serverless Function เดิมทั้งหมด — **เสร็จสมบูรณ์ ยืนยันจริงแล้ว (2026-09-20)** พร้อม Sprint 13
+- **Sprint 16 — ลดความซับซ้อนของ UI + ธีม สว่าง/มืด/ตามระบบ:** เมนูล่างเหลือ 5 แท็บ, Dashboard เหลือหัว + 4 การ์ดตัวเลขที่กดไปดูรายการที่กรองแล้ว, เลือกธีมสว่าง/มืด/ตามระบบได้ที่หน้าข้อมูลส่วนตัว, ซ่อนสวิตช์ Cloud Sync (ล็อกอินยังอยู่สำหรับสแกนจากรูปภาพ) และซ่อนการ์ด "ข้อมูลเสริม" — **โค้ดเสร็จและ push แล้ว (2026-11-28) แต่ Gate 16 ยังไม่ผ่านเต็มรูปแบบ** ดู backlog.md
 
 ## ขอบเขตที่ไม่ทำ (Out of Scope)
 
