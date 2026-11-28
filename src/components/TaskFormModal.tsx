@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
-import type { FileRecord, LifeArea, Priority, Task, TaskInput, TaskStatus } from '../types'
+import type { FileRecord, Priority, Task, TaskInput, TaskStatus } from '../types'
 import { downloadBlob, formatBytes } from '../lib/fileUtils'
 import { dangerLinkButtonClass, inputClass, primaryButtonClass, secondaryButtonClass } from '../lib/uiClasses'
 import { ModalShell } from './ModalShell'
+import { TimeInput24 } from './TimeInput24'
 
 interface TaskFormModalProps {
   open: boolean
   initialTask?: Task | null
-  lifeAreas: LifeArea[]
   onClose: () => void
   onSubmit: (input: TaskInput) => void
   files?: FileRecord[]
@@ -40,7 +40,6 @@ const emptyForm: TaskInput = {
 export function TaskFormModal({
   open,
   initialTask,
-  lifeAreas,
   onClose,
   onSubmit,
   files,
@@ -113,43 +112,10 @@ export function TaskFormModal({
             />
           </div>
 
-          <div>
-            <label htmlFor="task-description" className="text-xs font-medium text-slate-500">
-              รายละเอียด
-            </label>
-            <textarea
-              id="task-description"
-              value={form.description}
-              onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-              placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)"
-              rows={2}
-              className={`mt-1 ${inputClass}`}
-            />
-          </div>
-
-          <div>
-            <label htmlFor="task-life-area" className="text-xs font-medium text-slate-500">
-              Life Area
-            </label>
-            <select
-              id="task-life-area"
-              value={form.lifeAreaId}
-              onChange={(e) => setForm((f) => ({ ...f, lifeAreaId: e.target.value }))}
-              className={`mt-1 ${inputClass}`}
-            >
-              <option value="">ไม่ระบุ</option>
-              {lifeAreas.map((la) => (
-                <option key={la.id} value={la.id}>
-                  {la.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label htmlFor="task-due-date" className="text-xs font-medium text-slate-500">
-                วันที่กำหนดส่ง {quickCapture ? '' : '*'}
+                วันที่ {quickCapture ? '' : '*'}
               </label>
               <input
                 id="task-due-date"
@@ -162,15 +128,15 @@ export function TaskFormModal({
             </div>
             <div>
               <label htmlFor="task-due-time" className="text-xs font-medium text-slate-500">
-                เวลา
+                เวลา (24 ชม.)
               </label>
-              <input
-                id="task-due-time"
-                type="time"
-                value={form.dueTime}
-                onChange={(e) => setForm((f) => ({ ...f, dueTime: e.target.value }))}
-                className={`mt-1 ${inputClass}`}
-              />
+              <div className="mt-1">
+                <TimeInput24
+                  id="task-due-time"
+                  value={form.dueTime}
+                  onChange={(dueTime) => setForm((f) => ({ ...f, dueTime }))}
+                />
+              </div>
             </div>
           </div>
 

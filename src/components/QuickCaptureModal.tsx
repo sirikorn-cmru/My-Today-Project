@@ -235,7 +235,6 @@ export function QuickCaptureModal({
         <TaskFormModal
           open
           quickCapture
-          lifeAreas={lifeAreas}
           prefill={taskPrefill}
           onClose={handleClose}
           onSubmit={(input) => {

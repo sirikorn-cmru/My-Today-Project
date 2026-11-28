@@ -364,7 +364,6 @@ export function InboxPage({
       <TaskFormModal
         open={organizingTaskId !== null}
         initialTask={organizingTask}
-        lifeAreas={lifeAreas}
         onClose={() => setOrganizingTaskId(null)}
         onSubmit={(input) => {
           if (organizingTaskId) updateTask(organizingTaskId, input)

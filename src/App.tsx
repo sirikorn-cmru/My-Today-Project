@@ -106,7 +106,6 @@ function App() {
               tasks={tasks}
               addTask={addTask}
               unreadCount={unreadCount}
-              lifeAreas={lifeAreas}
             />
           }
         />

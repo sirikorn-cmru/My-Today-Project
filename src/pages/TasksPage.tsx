@@ -202,7 +202,6 @@ export function TasksPage({
       <TaskFormModal
         open={formOpen}
         initialTask={editingTask}
-        lifeAreas={lifeAreas}
         onClose={() => {
           setFormOpen(false)
           setEditingTask(null)

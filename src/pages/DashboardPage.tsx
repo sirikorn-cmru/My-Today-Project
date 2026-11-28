@@ -4,16 +4,15 @@ import { SummaryCards } from '../components/SummaryCards'
 import { TaskFormModal } from '../components/TaskFormModal'
 import { matchesTaskView } from '../lib/taskUtils'
 import { fabButtonClass } from '../lib/uiClasses'
-import type { LifeArea, Task, TaskInput } from '../types'
+import type { Task, TaskInput } from '../types'
 
 interface DashboardPageProps {
   tasks: Task[]
   addTask: (input: TaskInput) => void
   unreadCount: number
-  lifeAreas: LifeArea[]
 }
 
-export function DashboardPage({ tasks, addTask, unreadCount, lifeAreas }: DashboardPageProps) {
+export function DashboardPage({ tasks, addTask, unreadCount }: DashboardPageProps) {
   const [quickAddOpen, setQuickAddOpen] = useState(false)
 
   const count = (view: Parameters<typeof matchesTaskView>[1]) => tasks.filter((t) => matchesTaskView(t, view)).length
@@ -29,7 +28,6 @@ export function DashboardPage({ tasks, addTask, unreadCount, lifeAreas }: Dashbo
 
       <TaskFormModal
         open={quickAddOpen}
-        lifeAreas={lifeAreas}
         onClose={() => setQuickAddOpen(false)}
         onSubmit={(input) => {
           addTask(input)
