@@ -247,7 +247,6 @@ export function QuickCaptureModal({
         <EventFormModal
           open
           quickCapture
-          lifeAreas={lifeAreas}
           prefill={eventPrefill}
           onClose={handleClose}
           onSubmit={(input) => {

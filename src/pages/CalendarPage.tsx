@@ -242,7 +242,6 @@ export function CalendarPage({
         open={formOpen}
         initialEvent={editingEvent}
         defaultDate={selectedDate}
-        lifeAreas={lifeAreas}
         onClose={() => {
           setFormOpen(false)
           setEditingEvent(null)

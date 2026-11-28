@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
-import type { CalendarEvent, CalendarEventInput, LifeArea } from '../types'
+import type { CalendarEvent, CalendarEventInput } from '../types'
 import { inputClass, primaryButtonClass, secondaryButtonClass } from '../lib/uiClasses'
 import { ModalShell } from './ModalShell'
+import { TimeInput24 } from './TimeInput24'
 
 interface EventFormModalProps {
   open: boolean
   initialEvent?: CalendarEvent | null
   defaultDate?: string
-  lifeAreas: LifeArea[]
   onClose: () => void
   onSubmit: (input: CalendarEventInput) => void
   // Quick Capture mode (Sprint 8): only "ชื่อกิจกรรม" is required — วันที่และฟิลด์อื่นๆ
@@ -40,7 +40,6 @@ export function EventFormModal({
   open,
   initialEvent,
   defaultDate,
-  lifeAreas,
   onClose,
   onSubmit,
   quickCapture,
@@ -140,27 +139,27 @@ export function EventFormModal({
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label htmlFor="event-start-time" className="text-xs font-medium text-slate-500">
-                เวลาเริ่ม
+                เวลาเริ่ม (24 ชม.)
               </label>
-              <input
-                id="event-start-time"
-                type="time"
-                value={form.startTime}
-                onChange={(e) => setForm((f) => ({ ...f, startTime: e.target.value }))}
-                className={`mt-1 ${inputClass}`}
-              />
+              <div className="mt-1">
+                <TimeInput24
+                  id="event-start-time"
+                  value={form.startTime}
+                  onChange={(startTime) => setForm((f) => ({ ...f, startTime }))}
+                />
+              </div>
             </div>
             <div>
               <label htmlFor="event-end-time" className="text-xs font-medium text-slate-500">
-                เวลาสิ้นสุด
+                เวลาสิ้นสุด (24 ชม.)
               </label>
-              <input
-                id="event-end-time"
-                type="time"
-                value={form.endTime}
-                onChange={(e) => setForm((f) => ({ ...f, endTime: e.target.value }))}
-                className={`mt-1 ${inputClass}`}
-              />
+              <div className="mt-1">
+                <TimeInput24
+                  id="event-end-time"
+                  value={form.endTime}
+                  onChange={(endTime) => setForm((f) => ({ ...f, endTime }))}
+                />
+              </div>
             </div>
           </div>
 
@@ -177,37 +176,6 @@ export function EventFormModal({
             />
           </div>
 
-          <div>
-            <label htmlFor="event-description" className="text-xs font-medium text-slate-500">
-              รายละเอียด
-            </label>
-            <textarea
-              id="event-description"
-              value={form.description}
-              onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-              rows={2}
-              className={`mt-1 ${inputClass}`}
-            />
-          </div>
-
-          <div>
-            <label htmlFor="event-life-area" className="text-xs font-medium text-slate-500">
-              Life Area
-            </label>
-            <select
-              id="event-life-area"
-              value={form.lifeAreaId}
-              onChange={(e) => setForm((f) => ({ ...f, lifeAreaId: e.target.value }))}
-              className={`mt-1 ${inputClass}`}
-            >
-              <option value="">ไม่ระบุ</option>
-              {lifeAreas.map((la) => (
-                <option key={la.id} value={la.id}>
-                  {la.name}
-                </option>
-              ))}
-            </select>
-          </div>
         </div>
 
         <div className="mt-5 flex gap-2">

@@ -373,7 +373,6 @@ export function InboxPage({
       <EventFormModal
         open={organizingEventId !== null}
         initialEvent={organizingEvent}
-        lifeAreas={lifeAreas}
         onClose={() => setOrganizingEventId(null)}
         onSubmit={(input) => {
           if (organizingEventId) updateEvent(organizingEventId, input)
