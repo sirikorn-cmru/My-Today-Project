@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { User } from 'firebase/auth'
+import { prepareImageForScan } from '../lib/imageUtils'
 import { primaryButtonClass, secondaryButtonClass } from '../lib/uiClasses'
 import { ModalShell } from './ModalShell'
 
@@ -28,18 +29,8 @@ interface SmartCaptureModalProps {
   onManualFallback: () => void
 }
 
-function fileToBase64(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => {
-      const result = String(reader.result)
-      // ตัด prefix "data:<mime>;base64," ออก เหลือแค่ payload base64 ล้วนๆ
-      resolve(result.slice(result.indexOf(',') + 1))
-    }
-    reader.onerror = () => reject(reader.error)
-    reader.readAsDataURL(file)
-  })
-}
+// ถ้า AI ไม่ตอบภายในเวลานี้ ให้หยุดรอและเปิดทางกรอกเอง แทนที่จะค้างเป็นนาที
+const SCAN_TIMEOUT_MS = 45_000
 
 // Sprint 13: Smart Capture จากรูปภาพ — เดิมจำกัดเฉพาะ Quick Capture ประเภท Event เท่านั้น
 // Sprint 15: ขยายให้ใช้กับประเภท Task ได้ด้วย (รีใช้ component/endpoint เดิมทั้งหมด ปรับแค่ label
@@ -59,17 +50,23 @@ export function SmartCaptureModal({ open, user, kind = 'event', onClose, onExtra
     if (!file || !user) return
     setStatus('analyzing')
     setError(null)
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), SCAN_TIMEOUT_MS)
     try {
-      const [imageBase64, idToken] = await Promise.all([fileToBase64(file), user.getIdToken()])
+      const [{ base64: imageBase64, mimeType }, idToken] = await Promise.all([prepareImageForScan(file), user.getIdToken()])
       const res = await fetch('/api/smart-capture', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ idToken, imageBase64, mimeType: file.type }),
+        body: JSON.stringify({ idToken, imageBase64, mimeType }),
+        signal: controller.signal,
       })
-      const data = await res.json()
+      // Vercel's own errors (413 too large, 504 timeout) are plain text, not JSON
+      const data = await res.json().catch(() => null)
       if (!res.ok) {
         setStatus('error')
-        setError(data?.error ?? 'วิเคราะห์รูปภาพไม่สำเร็จ')
+        if (res.status === 413) setError('รูปใหญ่เกินไป ลองใช้รูปที่เล็กลงหรือกรอกเอง')
+        else if (res.status === 504) setError('AI ใช้เวลานานเกินไป ลองใหม่หรือกรอกเอง')
+        else setError(data?.error ?? 'วิเคราะห์รูปภาพไม่สำเร็จ')
         return
       }
       const extracted: SmartCaptureExtractedFields = {}
@@ -78,9 +75,15 @@ export function SmartCaptureModal({ open, user, kind = 'event', onClose, onExtra
       if (data.startTime) extracted.startTime = data.startTime
       if (data.location) extracted.location = data.location
       onExtracted(extracted)
-    } catch {
+    } catch (err) {
       setStatus('error')
-      setError('เชื่อมต่อไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่')
+      setError(
+        err instanceof DOMException && err.name === 'AbortError'
+          ? 'AI ใช้เวลานานเกินไป ลองใหม่หรือกรอกเอง'
+          : 'เชื่อมต่อไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่',
+      )
+    } finally {
+      clearTimeout(timer)
     }
   }
 
