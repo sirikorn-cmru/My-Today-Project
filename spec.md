@@ -30,7 +30,7 @@
 | Entity | ฟิลด์หลัก | เก็บที่ไหน | Sync ขึ้น Cloud ได้ไหม |
 |---|---|---|---|
 | **Task** | title, description, lifeAreaId, dueDate, dueTime, **location** (ใหม่ Sprint 15), priority, status, inInbox, linkedNoteIds, linkedLinkIds, reminderLeadTime | LocalStorage | ✅ |
-| **CalendarEvent** | title, type, date, startTime, endTime, location, description, lifeAreaId, inInbox, linkedNoteIds, linkedLinkIds, reminderLeadTime | LocalStorage | ✅ |
+| **CalendarEvent** | title, type, date, **endDate** (ใหม่ Sprint 16, กิจกรรมหลายวัน ว่าง = วันเดียว), startTime, endTime, location, description, lifeAreaId, inInbox, linkedNoteIds, linkedLinkIds, reminderLeadTime | LocalStorage | ✅ |
 | **FileRecord** | name, category, lifeAreaId, linkedTaskIds, linkedEventIds, mimeType, size, inInbox, blob | IndexedDB | ❌ (ต้องใช้ Firebase Storage ซึ่งยังไม่ทำ) |
 | **LifeArea** | name | LocalStorage | ✅ |
 | **Note** | title, content, lifeAreaId, inInbox | LocalStorage | ✅ |
