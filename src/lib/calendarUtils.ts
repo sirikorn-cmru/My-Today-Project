@@ -2,19 +2,38 @@ import type { CalendarEvent, DayItem, LifeArea, Task } from '../types'
 import { todayISO } from './taskUtils'
 import { getLifeAreaName } from './lifeAreaUtils'
 
+// กิจกรรมหลายวัน: endDate ว่าง/น้อยกว่า date = วันเดียว
+function lastDay(event: CalendarEvent): string {
+  return event.endDate && event.endDate > event.date ? event.endDate : event.date
+}
+
+function daysBetween(from: string, to: string): number {
+  return Math.round((new Date(`${to}T00:00:00`).getTime() - new Date(`${from}T00:00:00`).getTime()) / 86400000)
+}
+
 export function getDayItems(date: string, events: CalendarEvent[], tasks: Task[], lifeAreas: LifeArea[] = []): DayItem[] {
   const eventItems: DayItem[] = events
-    .filter((event) => !event.inInbox && event.date === date)
+    .filter((event) => !event.inInbox && event.date <= date && date <= lastDay(event))
     .map((event) => {
       const lifeAreaName = getLifeAreaName(lifeAreas, event.lifeAreaId)
       const place = event.location || event.type
+      const multi = lastDay(event) !== event.date
+      const dayNo = multi ? daysBetween(event.date, date) + 1 : 1
+      const total = multi ? daysBetween(event.date, lastDay(event)) + 1 : 1
+      const sub = lifeAreaName ? `${lifeAreaName} · ${place}` : place
+      let timeLabel = event.endTime ? `${event.startTime}-${event.endTime}` : event.startTime || '—'
+      if (multi) {
+        if (date === event.date) timeLabel = event.startTime || 'ทั้งวัน'
+        else if (date === lastDay(event)) timeLabel = event.endTime ? `ถึง ${event.endTime}` : 'ทั้งวัน'
+        else timeLabel = 'ทั้งวัน'
+      }
       return {
         id: event.id,
         kind: 'event',
         title: event.title,
-        timeLabel: event.endTime ? `${event.startTime}-${event.endTime}` : event.startTime || '—',
-        subLabel: lifeAreaName ? `${lifeAreaName} · ${place}` : place,
-        sortKey: event.startTime || '99:99',
+        timeLabel,
+        subLabel: multi ? `วันที่ ${dayNo}/${total}${sub ? ` · ${sub}` : ''}` : sub,
+        sortKey: multi && date !== event.date ? '00:00' : event.startTime || '99:99',
       }
     })
 

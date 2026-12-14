@@ -100,7 +100,7 @@ export function EventDetailModal({
           <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-400">When</h4>
           <p className="mt-1 text-sm text-slate-700">
             {event.date
-              ? `${event.date} ${event.endTime ? `${event.startTime}-${event.endTime}` : event.startTime || ''}`.trim()
+              ? `${event.date}${event.endDate && event.endDate > event.date ? ` ถึง ${event.endDate}` : ''} ${event.endTime ? `${event.startTime}-${event.endTime}` : event.startTime || ''}`.trim()
               : 'ยังไม่กำหนดวันที่'}
           </p>
           <div className="mt-2">

@@ -24,6 +24,7 @@ function emptyForm(defaultDate?: string): CalendarEventInput {
     title: '',
     type: '',
     date: defaultDate ?? '',
+    endDate: '',
     startTime: '',
     endTime: '',
     location: '',
@@ -55,6 +56,7 @@ export function EventFormModal({
             title: initialEvent.title,
             type: initialEvent.type,
             date: initialEvent.date,
+            endDate: initialEvent.endDate,
             startTime: initialEvent.startTime,
             endTime: initialEvent.endTime,
             location: initialEvent.location,
@@ -74,7 +76,8 @@ export function EventFormModal({
   if (!open) return null
 
   const isEdit = Boolean(initialEvent)
-  const canSubmit = form.title.trim().length > 0 && (quickCapture || form.date.trim().length > 0)
+  const endDateInvalid = form.endDate !== '' && form.date !== '' && form.endDate < form.date
+  const canSubmit = form.title.trim().length > 0 && (quickCapture || form.date.trim().length > 0) && !endDateInvalid
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -134,6 +137,21 @@ export function EventFormModal({
               onChange={(e) => setForm((f) => ({ ...f, date: e.target.value }))}
               className={`mt-1 ${inputClass}`}
             />
+          </div>
+
+          <div>
+            <label htmlFor="event-end-date" className="text-xs font-medium text-slate-500">
+              ถึงวันที่ (เฉพาะกิจกรรมหลายวัน)
+            </label>
+            <input
+              id="event-end-date"
+              type="date"
+              min={form.date || undefined}
+              value={form.endDate}
+              onChange={(e) => setForm((f) => ({ ...f, endDate: e.target.value }))}
+              className={`mt-1 ${inputClass}`}
+            />
+            {endDateInvalid && <p className="mt-1 text-xs text-rose-600">วันสิ้นสุดต้องไม่ก่อนวันที่เริ่ม</p>}
           </div>
 
           <div className="grid grid-cols-2 gap-3">

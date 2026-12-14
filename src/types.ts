@@ -32,6 +32,8 @@ export interface CalendarEvent {
   title: string
   type: string
   date: string
+  // Sprint 16: วันสิ้นสุดของกิจกรรมหลายวัน — ค่าว่าง = กิจกรรมวันเดียว (pure addition ไม่ต้อง bump storage key)
+  endDate: string
   startTime: string
   endTime: string
   location: string

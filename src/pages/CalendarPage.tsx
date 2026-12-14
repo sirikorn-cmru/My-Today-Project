@@ -167,14 +167,16 @@ export function CalendarPage({
             </div>
             <div className="space-y-4">
               {weekDates.map((date) => (
-                <button
+                <DayAgenda
                   key={date}
-                  type="button"
-                  onClick={() => jumpToDay(date)}
-                  className="block w-full rounded-xl text-left transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-                >
-                  <DayAgenda date={date} items={getDayItems(date, events, tasks, lifeAreas)} showDateHeader />
-                </button>
+                  date={date}
+                  items={getDayItems(date, events, tasks, lifeAreas)}
+                  showDateHeader
+                  onSelectDate={jumpToDay}
+                  onViewEventDetail={setDetailEventId}
+                  onEditEvent={openEditById}
+                  onDeleteEvent={handleDeleteById}
+                />
               ))}
             </div>
           </div>

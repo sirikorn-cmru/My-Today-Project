@@ -14,6 +14,7 @@ function normalizeEvent(event: CalendarEvent): CalendarEvent {
     linkedNoteIds: event.linkedNoteIds ?? [],
     linkedLinkIds: event.linkedLinkIds ?? [],
     reminderLeadTime: event.reminderLeadTime ?? null,
+    endDate: event.endDate ?? '',
     // Sprint 12: record เดิมก่อน Sprint นี้ไม่มี updatedAt — ใช้ createdAt แทนเป็นค่าเริ่มต้น
     updatedAt: event.updatedAt ?? event.createdAt,
   }
