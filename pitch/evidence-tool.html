@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ใบเก็บข้อมูล — My Today Demo Day</title>
+<style>
+  :root { --bg:#0b1120; --card:#151e31; --line:#243049; --ink:#f8fafc; --soft:#94a3b8; --blue:#3b82f6; --ok:#a3e635; --warn:#fbbf24; --bad:#fb7185; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 'Noto Sans Thai','Segoe UI',Tahoma,sans-serif; padding-bottom:90px; }
+  header { padding:16px; background:linear-gradient(135deg,#2563eb,#4f46e5); }
+  header h1 { margin:0; font-size:20px; } header p { margin:4px 0 0; font-size:13px; opacity:.9; }
+  nav { position:sticky; top:0; z-index:5; display:flex; background:#0f172a; border-bottom:1px solid var(--line); }
+  nav button { flex:1; padding:12px 4px; background:none; border:0; border-bottom:3px solid transparent; color:var(--soft); font:inherit; font-size:14px; cursor:pointer; }
+  nav button.on { color:#fff; border-color:var(--blue); font-weight:600; }
+  main { max-width:760px; margin:0 auto; padding:14px; }
+  section { display:none; } section.on { display:block; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:12px; }
+  h2 { font-size:17px; margin:0 0 8px; } h3 { font-size:14px; margin:0 0 6px; color:var(--soft); font-weight:500; }
+  label { display:block; font-size:13px; color:var(--soft); margin:10px 0 3px; }
+  input[type=text], input[type=number], textarea, select { width:100%; padding:10px; border-radius:10px; border:1px solid var(--line); background:#0f172a; color:var(--ink); font:inherit; }
+  textarea { min-height:64px; resize:vertical; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; } .row > * { flex:1; min-width:120px; }
+  .seg { display:flex; gap:6px; } .seg button { flex:1; padding:11px 6px; border-radius:10px; border:1px solid var(--line); background:#0f172a; color:var(--ink); font:inherit; cursor:pointer; }
+  .seg button.on { background:var(--blue); border-color:var(--blue); font-weight:600; }
+  .btn { display:inline-block; padding:12px 16px; border-radius:12px; border:0; background:var(--blue); color:#fff; font:inherit; font-weight:600; cursor:pointer; }
+  .btn.sec { background:#243049; } .btn.bad { background:#7f1d1d; } .btn.full { width:100%; } .btn:disabled { opacity:.4; }
+  .big { font-size:54px; font-weight:700; text-align:center; font-variant-numeric:tabular-nums; margin:4px 0 10px; }
+  .kpi { display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:8px; margin-bottom:12px; }
+  .kpi div { background:#0f172a; border:1px solid var(--line); border-radius:12px; padding:10px; text-align:center; }
+  .kpi b { display:block; font-size:26px; } .kpi span { font-size:12px; color:var(--soft); }
+  table { width:100%; border-collapse:collapse; font-size:14px; } th,td { padding:7px 6px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+  th { color:var(--soft); font-weight:500; font-size:12px; }
+  td button { background:none; border:0; color:var(--bad); cursor:pointer; font:inherit; }
+  .tag { display:inline-block; padding:1px 8px; border-radius:99px; font-size:12px; background:#243049; }
+  .ok { color:var(--ok); } .warn { color:var(--warn); } .bad { color:var(--bad); }
+  .say { background:#0f172a; border-left:3px solid var(--blue); border-radius:8px; padding:10px 12px; margin:8px 0; font-size:15px; }
+  .field { display:flex; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid var(--line); }
+  .field code { background:#243049; padding:1px 8px; border-radius:6px; min-width:2.2em; text-align:center; }
+  .field .v { flex:1; } .field button { padding:6px 10px; font-size:13px; }
+  .note { font-size:13px; color:var(--soft); }
+  .banner { background:rgba(251,191,36,.12); border:1px dashed var(--warn); color:var(--warn); border-radius:10px; padding:8px 12px; font-size:13px; margin-bottom:12px; }
+  .toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#1e293b; border:1px solid var(--line); padding:10px 18px; border-radius:99px; display:none; z-index:9; }
+</style>
+</head>
+<body>
+<header>
+  <h1>ใบเก็บข้อมูล · My Today Demo Day</h1>
+  <p>จดสัมภาษณ์ + จับเวลา → ได้ตัวเลขพร้อมเติมสคริปต์/สไลด์ · ข้อมูลเก็บในเบราว์เซอร์เครื่องนี้ (อย่าลืมกด "สำรองข้อมูล")</p>
+</header>
+<nav id="tabs">
+  <button data-t="a" class="on">1 สัมภาษณ์</button>
+  <button data-t="b">2 จับเวลา</button>
+  <button data-t="c">3 ผลทดสอบ</button>
+  <button data-t="d">4 ตัวเลขที่ได้</button>
+</nav>
+<main>
+
+<!-- ===== A: สัมภาษณ์ ===== -->
+<section id="a" class="on">
+  <div class="kpi"><div><b id="kN">0</b><span>N คนที่สัมภาษณ์</span></div><div><b id="kX">0</b><span>X เคยลืม/พลาด</span></div></div>
+  <div class="card">
+    <h2>เพิ่มผู้ถูกสัมภาษณ์</h2>
+    <p class="note">ก่อนเริ่มบอกว่า "ขอคุย ~10 นาที จดไว้ใช้ในงานนำเสนอ ไม่ใส่ชื่อจริง" · ถามตามลำดับ อย่าชี้นำ</p>
+    <label>บทบาท/กลุ่ม (ไม่ต้องใส่ชื่อจริง)</label><input type="text" id="aRole" placeholder="เช่น นักศึกษาปี 3, พนักงานบริษัท, ครู" />
+    <label>Q1 · จดกำหนดส่ง/นัดไว้กี่ที่ (แอป/แชต/สมุด)?</label><input type="number" id="aPlaces" min="0" inputmode="numeric" />
+    <label>Q3 · เคยลืมกำหนดส่งหรือนัดสำคัญ เพราะอยู่คนละที่ไหม?</label>
+    <div class="seg" id="aForgot"><button data-v="1">ใช่ เคย</button><button data-v="0">ไม่เคย</button></div>
+    <label>เคยพลาดอะไร / ครั้งล่าสุดเกิดอะไรขึ้น</label><textarea id="aWhat"></textarea>
+    <label>คำพูดจริง 1 ประโยค (Q3 หรือ Q6: "ถ้ามีที่เดียว อยากได้อะไร")</label><textarea id="aQuote"></textarea>
+    <label><input type="checkbox" id="aOk" /> ขออนุญาตแล้ว ใช้อ้างคำพูดนี้ได้ (ไม่ใส่ชื่อ)</label>
+    <button class="btn full" id="aAdd" style="margin-top:12px">บันทึกผู้ถูกสัมภาษณ์</button>
+  </div>
+  <div class="card"><h2>รายชื่อที่สัมภาษณ์แล้ว</h2><div id="aList" class="note">ยังไม่มี</div></div>
+  <div class="card"><h3>คำถามที่ใช้ (ถามตามลำดับ)</h3>
+    <ol class="note" style="margin:0;padding-left:20px">
+      <li>ตอนนี้จดกำหนดส่งงาน/นัดไว้ที่ไหนบ้าง (กี่ที่)?</li><li>เมื่อเช้าวันนี้รู้ได้อย่างไรว่าต้องทำอะไร? เปิดกี่แอป?</li>
+      <li><b>เคยลืมกำหนดส่งหรือนัดสำคัญเพราะอยู่คนละที่ไหม? ครั้งล่าสุดเกิดอะไรขึ้น?</b></li><li>เห็นโปสเตอร์/ใบประกาศกิจกรรม ทำอย่างไรกับวันเวลาในนั้น?</li>
+      <li>อะไรทำให้เลิกใช้แอปจดงานที่เคยลอง?</li><li>ถ้ามีที่เดียวที่บอกว่า "วันนี้ต้องทำอะไร" อยากได้อะไรจากมัน?</li>
+    </ol></div>
+</section>
+
+<!-- ===== B: จับเวลา ===== -->
+<section id="b">
+  <div class="kpi"><div><b id="kT">0</b><span>T คนที่ลอง</span></div><div><b id="kM">–</b><span>M มือ (วิ กลาง)</span></div><div><b id="kS">–</b><span>S สแกน (วิ กลาง)</span></div></div>
+  <div class="card">
+    <h2>นาฬิกาจับเวลา</h2>
+    <p class="note"><b>มือ:</b> กด ⚡ → กิจกรรม → กรอกฟอร์มเอง → พิมพ์ ชื่อ/วันที่/เวลา/สถานที่ → บันทึก<br><b>สแกน:</b> กด ⚡ → กิจกรรม → สแกนจากรูปภาพ → เลือกรูป → รอ AI → แก้ที่ผิด → บันทึก · เริ่มเวลาตอนกด ⚡ หยุดตอนบันทึกเสร็จ</p>
+    <div class="big" id="clock">0.0</div>
+    <div class="row"><button class="btn" id="clkGo">▶ เริ่ม</button><button class="btn sec" id="clkReset">รีเซ็ต</button></div>
+  </div>
+  <div class="card">
+    <h2>บันทึกครั้งนี้</h2>
+    <div class="row"><div><label>ผู้ทดลอง (ชื่อเล่น/เลข)</label><input type="text" id="bWho" list="whoList" placeholder="เช่น 1 หรือ แอน" /><datalist id="whoList"></datalist></div>
+    <div><label>เวลา (วินาที) — เติมจากนาฬิกา หรือพิมพ์เอง</label><input type="number" id="bSec" step="0.1" min="0" inputmode="decimal" /></div></div>
+    <label>วิธี</label><div class="seg" id="bMethod"><button data-v="manual" class="on">มือ</button><button data-v="scan">สแกนโปสเตอร์</button></div>
+    <div id="bAiWrap" style="display:none"><label>AI อ่านถูกกี่ช่อง จาก 4 (ชื่อ/วันที่/เวลา/สถานที่) — ก่อนแก้</label>
+      <div class="seg" id="bAi"><button data-v="0">0</button><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div></div>
+    <label><input type="checkbox" id="bPractice" /> ครั้งซ้อม (ไม่นับ)</label>
+    <label>สิ่งที่เขางง/บ่น (ถ้ามี)</label><textarea id="bNote"></textarea>
+    <button class="btn full" id="bAdd" style="margin-top:12px">บันทึกครั้งนี้</button>
+    <p class="note">กติกา: ซ้อม 1 ครั้งต่อวิธีก่อน · สลับลำดับ (คนที่ 1 มือก่อน คนที่ 2 สแกนก่อน) · ใช้โปสเตอร์ใบเดียวกัน · ลบกิจกรรมที่สร้างทิ้งทุกครั้ง</p>
+  </div>
+  <div class="card"><h2>ครั้งที่บันทึกแล้ว</h2><div id="bList" class="note">ยังไม่มี</div></div>
+</section>
+
+<!-- ===== C: ผลทดสอบ ===== -->
+<section id="c">
+  <div class="card">
+    <h2>สิ่งที่เจอจากการทดสอบ (ช่อง F)</h2>
+    <label>สิ่งที่ผู้ทดลองงง/บ่นซ้ำที่สุด 1 ข้อ</label><textarea id="cConf"></textarea>
+    <label>สิ่งที่คุณแก้</label><textarea id="cFix"></textarea>
+    <label><input type="checkbox" id="cDone" /> แก้เสร็จแล้วจริง (ถ้ายังไม่ได้แก้ สคริปต์จะใช้คำว่า "ที่จะแก้")</label>
+  </div>
+  <div class="card">
+    <h2>ก้าวแรกของทาง ก (ช่อง P)</h2>
+    <div class="row"><div><label>ชวนมาใช้จริงกี่คน</label><input type="number" id="cPeople" min="0" inputmode="numeric" /></div>
+    <div><label>นานกี่สัปดาห์</label><input type="number" id="cWeeks" min="0" inputmode="numeric" /></div></div>
+    <p class="note">ต้องเป็นตัวเลขที่ทำได้จริง และควรเป็นกลุ่มเดียวกับที่สัมภาษณ์</p>
+  </div>
+</section>
+
+<!-- ===== D: สรุป ===== -->
+<section id="d">
+  <div class="card">
+    <h2>ตัวเลขที่ได้ (พร้อมเติม)</h2>
+    <div id="dFields"></div>
+    <p class="note">⚠ = ยังไม่มีข้อมูล ห้ามปล่อยช่องค้างบนเวที</p>
+  </div>
+  <div class="card">
+    <h2>ประโยคพร้อมพูด (เติมเลขให้แล้ว)</h2>
+    <div id="dSay"></div>
+  </div>
+  <div class="card">
+    <h2>สำรองข้อมูล</h2>
+    <p class="note">ข้อมูลอยู่ในเบราว์เซอร์เครื่องนี้ ถ้าล้างข้อมูลเบราว์เซอร์จะหาย — สำรองไว้ทุกครั้งหลังเก็บ</p>
+    <div class="row"><button class="btn sec" id="exp">ดาวน์โหลดไฟล์สำรอง</button><button class="btn sec" id="cpj">คัดลอก JSON</button><button class="btn sec" id="imp">นำเข้าไฟล์สำรอง</button></div>
+    <input type="file" id="impFile" accept="application/json" style="display:none" />
+    <button class="btn bad full" id="wipe" style="margin-top:10px">ล้างข้อมูลทั้งหมด</button>
+  </div>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY = 'mytoday-evidence-v1';
+const blank = () => ({ interviews: [], trials: [], extra: { conf: '', fix: '', done: false, people: '', weeks: '' } });
+let S = load();
+function load() { try { const r = JSON.parse(localStorage.getItem(KEY)); if (r && r.interviews && r.trials) return Object.assign(blank(), r, { extra: Object.assign(blank().extra, r.extra) }); } catch (e) {} return blank(); }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('บันทึกลงเบราว์เซอร์ไม่ได้ — กดสำรองข้อมูล'); } }
+const $ = (id) => document.getElementById(id);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+function toast(t) { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => (e.style.display = 'none'), 1800); }
+function median(a) { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
+const fmt = (n) => (n === null ? null : Number.isInteger(n) ? String(n) : n.toFixed(1));
+function td(text, cls) { const c = document.createElement('td'); c.textContent = text; if (cls) c.className = cls; return c; }
+function delBtn(fn) { const c = document.createElement('td'); const b = document.createElement('button'); b.textContent = '✕'; b.setAttribute('aria-label', 'ลบ'); b.onclick = () => { if (confirm('ลบแถวนี้?')) fn(); }; c.appendChild(b); return c; }
+
+// ---- tabs
+document.querySelectorAll('#tabs button').forEach((b) => (b.onclick = () => {
+  document.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('on', x === b));
+  document.querySelectorAll('main section').forEach((s) => s.classList.toggle('on', s.id === b.dataset.t));
+  if (b.dataset.t === 'd') renderD(); scrollTo(0, 0);
+}));
+function seg(id, onPick) { const box = $(id); box.querySelectorAll('button').forEach((b) => (b.onclick = () => { box.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); if (onPick) onPick(b.dataset.v); })); return () => { const on = box.querySelector('.on'); return on ? on.dataset.v : null; }; }
+
+// ---- A interviews
+const getForgot = seg('aForgot');
+$('aAdd').onclick = () => {
+  const forgot = getForgot();
+  if (forgot === null) return toast('เลือก Q3 ก่อน (เคยลืมไหม)');
+  S.interviews.push({ id: uid(), role: $('aRole').value.trim(), places: $('aPlaces').value, forgot: forgot === '1', what: $('aWhat').value.trim(), quote: $('aQuote').value.trim(), ok: $('aOk').checked });
+  save(); ['aRole', 'aPlaces', 'aWhat', 'aQuote'].forEach((i) => ($(i).value = '')); $('aOk').checked = false;
+  $('aForgot').querySelectorAll('button').forEach((x) => x.classList.remove('on'));
+  renderA(); toast('บันทึกแล้ว');
+};
+function renderA() {
+  $('kN').textContent = S.interviews.length; $('kX').textContent = S.interviews.filter((i) => i.forgot).length;
+  const box = $('aList'); box.textContent = '';
+  if (!S.interviews.length) { box.textContent = 'ยังไม่มี'; return; }
+  const t = document.createElement('table'); t.innerHTML = '<tr><th>#</th><th>กลุ่ม</th><th>ที่</th><th>เคยพลาด</th><th>คำพูด</th><th></th></tr>';
+  S.interviews.forEach((i, k) => { const r = document.createElement('tr'); r.append(td(k + 1), td(i.role || '–'), td(i.places || '–'), td(i.forgot ? 'ใช่' : 'ไม่', i.forgot ? 'warn' : ''), td((i.quote || '–') + (i.quote && !i.ok ? ' (ยังไม่ขออนุญาต)' : '')), delBtn(() => { S.interviews = S.interviews.filter((x) => x.id !== i.id); save(); renderA(); })); t.appendChild(r); });
+  box.appendChild(t);
+}
+
+// ---- B timing
+let clk = { run: false, t0: 0, el: 0, h: null };
+function tick() { const v = (clk.el + (clk.run ? performance.now() - clk.t0 : 0)) / 1000; $('clock').textContent = v.toFixed(1); }
+$('clkGo').onclick = () => {
+  if (!clk.run) { clk.run = true; clk.t0 = performance.now(); clk.h = setInterval(tick, 100); $('clkGo').textContent = '■ หยุด'; }
+  else { clk.el += performance.now() - clk.t0; clk.run = false; clearInterval(clk.h); tick(); $('clkGo').textContent = '▶ เริ่ม'; $('bSec').value = ($('clock').textContent); }
+};
+$('clkReset').onclick = () => { clearInterval(clk.h); clk = { run: false, t0: 0, el: 0, h: null }; $('clock').textContent = '0.0'; $('clkGo').textContent = '▶ เริ่ม'; };
+const getMethod = seg('bMethod', (v) => ($('bAiWrap').style.display = v === 'scan' ? 'block' : 'none'));
+const getAi = seg('bAi');
+$('bAdd').onclick = () => {
+  const who = $('bWho').value.trim(), sec = parseFloat($('bSec').value), method = getMethod() || 'manual', ai = getAi();
+  if (!who) return toast('ใส่ชื่อ/เลขผู้ทดลอง'); if (!(sec > 0)) return toast('ยังไม่มีเวลา — จับเวลาหรือพิมพ์เอง');
+  if (method === 'scan' && ai === null) return toast('เลือกว่า AI อ่านถูกกี่ช่อง');
+  S.trials.push({ id: uid(), who, method, sec, ai: method === 'scan' ? Number(ai) : null, practice: $('bPractice').checked, note: $('bNote').value.trim() });
+  save(); $('bNote').value = ''; $('bPractice').checked = false; $('bAi').querySelectorAll('button').forEach((x) => x.classList.remove('on')); $('clkReset').click(); $('bSec').value = '';
+  renderB(); toast('บันทึกแล้ว');
+};
+function stats() {
+  const real = S.trials.filter((t) => !t.practice), man = real.filter((t) => t.method === 'manual').map((t) => t.sec), sc = real.filter((t) => t.method === 'scan');
+  return { T: new Set(real.map((t) => t.who.toLowerCase())).size, M: median(man), S: median(sc.map((t) => t.sec)), nM: man.length, nS: sc.length, cOk: sc.filter((t) => t.ai === 4).length };
+}
+function renderB() {
+  const st = stats(); $('kT').textContent = st.T; $('kM').textContent = fmt(st.M) ?? '–'; $('kS').textContent = fmt(st.S) ?? '–';
+  const dl = $('whoList'); dl.textContent = ''; [...new Set(S.trials.map((t) => t.who))].forEach((w) => { const o = document.createElement('option'); o.value = w; dl.appendChild(o); });
+  const box = $('bList'); box.textContent = '';
+  if (!S.trials.length) { box.textContent = 'ยังไม่มี'; return; }
+  const t = document.createElement('table'); t.innerHTML = '<tr><th>ใคร</th><th>วิธี</th><th>วิ</th><th>AI ถูก</th><th>หมายเหตุ</th><th></th></tr>';
+  S.trials.forEach((x) => { const r = document.createElement('tr'); r.append(td(x.who), td(x.method === 'manual' ? 'มือ' : 'สแกน'), td(x.sec + (x.practice ? ' (ซ้อม)' : ''), x.practice ? 'note' : ''), td(x.ai === null ? '–' : x.ai + '/4'), td(x.note || ''), delBtn(() => { S.trials = S.trials.filter((y) => y.id !== x.id); save(); renderB(); })); t.appendChild(r); });
+  box.appendChild(t);
+}
+
+// ---- C extra
+[['cConf', 'conf'], ['cFix', 'fix'], ['cPeople', 'people'], ['cWeeks', 'weeks']].forEach(([id, k]) => { $(id).value = S.extra[k]; $(id).oninput = () => { S.extra[k] = $(id).value; save(); }; });
+$('cDone').checked = S.extra.done; $('cDone').onchange = () => { S.extra.done = $('cDone').checked; save(); };
+
+// ---- D summary
+function copy(text) { (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast('คัดลอกแล้ว'), () => { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); toast('คัดลอกแล้ว'); } catch (e) { toast('คัดลอกไม่ได้'); } t.remove(); }); }
+function renderD() {
+  const N = S.interviews.length, X = S.interviews.filter((i) => i.forgot).length, st = stats();
+  const quotes = S.interviews.filter((i) => i.quote && i.ok);
+  const Q = quotes.length ? quotes[0].quote : '';
+  const C = st.nS ? `${st.cOk} จาก ${st.nS} ครั้ง` : '';
+  const f = S.extra, P = f.people && f.weeks ? `${f.people} คน ${f.weeks} สัปดาห์` : '';
+  const vals = [
+    ['N', 'คนที่สัมภาษณ์', N ? String(N) : ''], ['X', 'เคยลืม/พลาด', N ? `${X} ใน ${N} คน` : ''], ['Q', 'คำพูดจริง (ที่ขออนุญาตแล้ว)', Q],
+    ['T', 'คนที่ลองใช้', st.T ? String(st.T) : ''], ['M', 'เวลากลาง "มือ" (วิ)', fmt(st.M) || ''], ['S', 'เวลากลาง "สแกน" (วิ)', fmt(st.S) || ''],
+    ['C', 'AI อ่านถูกครบ 4/4', C], ['F', 'งง → แก้', f.conf && f.fix ? `${f.conf} → ${f.fix}` : ''], ['P', 'คน/สัปดาห์ที่จะใช้จริง', P],
+  ];
+  const box = $('dFields'); box.textContent = '';
+  vals.forEach(([k, label, v]) => { const d = document.createElement('div'); d.className = 'field'; const c = document.createElement('code'); c.textContent = k; const l = document.createElement('div'); l.className = 'v'; const a = document.createElement('div'); a.className = 'note'; a.textContent = label; const b = document.createElement('div'); b.textContent = v || '⚠ ยังไม่มีข้อมูล'; if (!v) b.className = 'warn'; l.append(a, b); d.append(c, l); if (v) { const bt = document.createElement('button'); bt.className = 'btn sec'; bt.textContent = 'คัดลอก'; bt.onclick = () => copy(v); d.appendChild(bt); } box.appendChild(d); });
+  const faster = st.M !== null && st.S !== null && st.S < st.M, havet = st.M !== null && st.S !== null;
+  const say = [];
+  say.push(['Hook (0:00)', N ? `เราคุยกับ ${N} คน พบว่า ${X} ใน ${N} คน เคยลืมกำหนดส่งหรือนัด เพราะข้อมูลกระจาย${Q ? ` คนหนึ่งบอกเราว่า "${Q}"` : ''}` : '']);
+  say.push(['Design Thinking — Test (0:30)', st.T ? `ให้ ${st.T} คนลอง จับเวลา เขางง ${f.conf || '…'} → ${f.done ? 'เราแก้' : 'เราจะแก้'} ${f.fix || '…'}` : '']);
+  say.push(['AI + ผลลัพธ์ (2:05)', !havet ? '' : faster ? `เพิ่มกิจกรรมด้วยมือ ${fmt(st.M)} วินาที สแกนโปสเตอร์ ${fmt(st.S)} วินาที (ค่ากลางจาก ${st.T} คน) AI อ่านถูกครบทุกช่อง ${C}` : `สแกนใช้เวลาใกล้เคียงกับพิมพ์เอง (มือ ${fmt(st.M)} วิ / สแกน ${fmt(st.S)} วิ) แต่ไม่ต้องพิมพ์ และ AI อ่านถูกครบ ${C} — ประโยชน์คือแรงที่ลด ไม่ใช่เวลา`]);
+  say.push(['ใช้ต่อ (2:50)', P ? `ก้าวแรกคือให้กลุ่มเดียวกับที่เราสัมภาษณ์ ${f.people} คน ใช้จริง ${f.weeks} สัปดาห์ แล้ววัดว่าคนเปิดแอปทุกวันกี่คน และรายการที่ลืมลดลงไหม` : '']);
+  const sb = $('dSay'); sb.textContent = '';
+  if (havet && !faster) { const w = document.createElement('div'); w.className = 'banner'; w.textContent = '⚠ สแกนไม่ได้เร็วกว่ามือ — ห้ามพูดว่า "เร็วกว่า" ใช้ประโยคสำรองด้านล่างนี้ และแก้สไลด์แผ่น 5 ให้ตรง'; sb.appendChild(w); }
+  say.forEach(([h, t]) => { const hd = document.createElement('h3'); hd.textContent = h; const d = document.createElement('div'); d.className = 'say'; d.textContent = t || '⚠ ข้อมูลยังไม่พอ'; if (!t) d.classList.add('warn'); sb.append(hd, d); if (t) { const bt = document.createElement('button'); bt.className = 'btn sec'; bt.textContent = 'คัดลอก'; bt.onclick = () => copy(t); sb.appendChild(bt); } });
+}
+
+// ---- backup
+$('exp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' })); a.download = 'mytoday-evidence-' + new Date().toISOString().slice(0, 10) + '.json'; a.click(); };
+$('cpj').onclick = () => copy(JSON.stringify(S));
+$('imp').onclick = () => $('impFile').click();
+$('impFile').onchange = (e) => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result); if (!d.interviews || !d.trials) throw 0; if (confirm('แทนที่ข้อมูลปัจจุบันด้วยไฟล์สำรอง?')) { S = Object.assign(blank(), d, { extra: Object.assign(blank().extra, d.extra) }); save(); location.reload(); } } catch (x) { toast('ไฟล์ไม่ถูกต้อง'); } }; r.readAsText(f); };
+$('wipe').onclick = () => { if (confirm('ล้างข้อมูลทั้งหมด? ย้อนกลับไม่ได้ (ควรสำรองก่อน)')) { S = blank(); save(); location.reload(); } };
+
+renderA(); renderB();
+</script>
+</body>
+</html>
