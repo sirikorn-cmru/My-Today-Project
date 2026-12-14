@@ -50,7 +50,7 @@ export function NoteFormModal({ open, initialNote, onClose, onSubmit, quickCaptu
         </h3>
         {quickCapture && (
           <p className="mt-1 text-xs text-slate-500">
-            กรอกแค่หัวข้อก่อนได้ เนื้อหา/Life Area ไปเติมทีหลังได้ที่ My Inbox
+            กรอกแค่หัวข้อก่อนได้ เนื้อหาไปเติมทีหลังได้ที่ My Inbox
           </p>
         )}
 

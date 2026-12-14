@@ -93,7 +93,7 @@ export function TaskFormModal({
         </h3>
         {quickCapture && (
           <p className="mt-1 text-xs text-slate-500">
-            กรอกแค่ชื่องานก่อนได้ รายละเอียดอื่นๆ ไปกรอกทีหลังตอนจัดเข้า Life Area ที่ My Inbox
+            กรอกแค่ชื่องานก่อนได้ รายละเอียดอื่นๆ ไปกรอกทีหลังที่ My Inbox
           </p>
         )}
 

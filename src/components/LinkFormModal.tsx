@@ -45,7 +45,7 @@ export function LinkFormModal({ open, initialLink, onClose, onSubmit, quickCaptu
         </h3>
         {quickCapture && (
           <p className="mt-1 text-xs text-slate-500">
-            กรอกแค่ชื่อก่อนได้ URL/Life Area ไปเติมทีหลังได้ที่ My Inbox
+            กรอกแค่ชื่อก่อนได้ URL ไปเติมทีหลังได้ที่ My Inbox
           </p>
         )}
 

@@ -192,7 +192,7 @@ export function InboxPage({
     <main className="min-h-screen bg-slate-50 pb-24">
       <header className={pageHeaderClass}>
         <h1 className="text-xl font-semibold">My Inbox</h1>
-        <p className="mt-1 text-sm text-blue-100">{inboxRows.length} รายการยังไม่ได้จัด Life Area</p>
+        <p className="mt-1 text-sm text-blue-100">{inboxRows.length} รายการรอจัดระเบียบ</p>
       </header>
 
       <div className="flex gap-2 px-4 py-3 sm:px-6">
@@ -233,7 +233,7 @@ export function InboxPage({
                 <p className="mt-1 truncate font-medium text-slate-900">{row.title}</p>
                 <div className="mt-2 flex justify-end gap-3 border-t border-slate-100 pt-2">
                   <button type="button" onClick={() => openOrganize(row)} className={linkButtonClass}>
-                    จัดเข้า Life Area
+                    จัดระเบียบ
                   </button>
                   <button type="button" onClick={() => handleDeleteRow(row)} className={dangerLinkButtonClass}>
                     ลบ
@@ -242,7 +242,7 @@ export function InboxPage({
               </li>
             ))}
             {inboxRows.length === 0 && (
-              <li className={emptyStateClass}>Inbox ว่างเปล่า — จัดเข้า Life Area ครบหมดแล้ว 🎉</li>
+              <li className={emptyStateClass}>Inbox ว่างเปล่า — จัดระเบียบครบหมดแล้ว 🎉</li>
             )}
           </ul>
         </section>

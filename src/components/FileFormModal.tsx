@@ -112,11 +112,11 @@ export function FileFormModal({
     <ModalShell titleId="file-form-title" onClose={handleClose}>
       <form onSubmit={handleSubmit}>
         <h3 id="file-form-title" className="text-lg font-semibold text-slate-900">
-          {quickCapture ? '+ Add to My Today — ไฟล์' : isEdit ? 'จัดเข้า Life Area' : 'เพิ่มไฟล์'}
+          {quickCapture ? '+ Add to My Today — ไฟล์' : isEdit ? 'จัดระเบียบไฟล์' : 'เพิ่มไฟล์'}
         </h3>
         {quickCapture && (
           <p className="mt-1 text-xs text-slate-500">
-            เลือกไฟล์แล้วบันทึกได้เลย ตั้งชื่อ/หมวดหมู่/Life Area ทีหลังได้ที่ My Inbox
+            เลือกไฟล์แล้วบันทึกได้เลย ตั้งชื่อ/หมวดหมู่ทีหลังได้ที่ My Inbox
           </p>
         )}
 
