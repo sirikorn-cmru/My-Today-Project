@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import type { User } from 'firebase/auth'
 import { primaryButtonClass, secondaryButtonClass } from '../lib/uiClasses'
 import { ModalShell } from './ModalShell'
@@ -94,10 +95,13 @@ export function SmartCaptureModal({ open, user, kind = 'event', onClose, onExtra
           <p className="text-sm text-slate-600">
             ฟีเจอร์นี้ต้อง sign in ก่อนใช้งาน (Quick Capture ประเภทอื่นยังใช้ได้โดยไม่ต้อง sign in ตามปกติ)
           </p>
+          <Link to="/profile" onClick={onClose} className={`w-full ${primaryButtonClass}`}>
+            เข้าสู่ระบบ / สมัครสมาชิก
+          </Link>
           <button type="button" onClick={onManualFallback} className={`w-full ${secondaryButtonClass}`}>
             กรอกฟอร์มเองแทน
           </button>
-          <button type="button" onClick={onClose} className={`w-full ${primaryButtonClass}`}>
+          <button type="button" onClick={onClose} className="w-full text-center text-xs text-slate-500 underline">
             ปิด
           </button>
         </div>

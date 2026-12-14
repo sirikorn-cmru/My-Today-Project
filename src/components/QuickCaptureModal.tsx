@@ -116,7 +116,34 @@ export function QuickCaptureModal({
         </h3>
         <p className="mt-1 text-xs text-slate-500">เลือกประเภทสิ่งที่จะบันทึก — กรอกแค่ชื่อก็บันทึกได้ทันที</p>
 
-        <div className="mt-4 grid grid-cols-2 gap-2">
+        <div className="mt-4 rounded-xl bg-blue-50 p-3 ring-1 ring-blue-100">
+          <p className="text-sm font-semibold text-blue-700">📷 สแกนจากรูปภาพ — ให้ AI กรอกให้</p>
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setKind('event')
+                setEventMode('scan')
+              }}
+              className={primaryButtonClass}
+            >
+              เป็นกิจกรรม
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setKind('task')
+                setTaskMode('scan')
+              }}
+              className={secondaryButtonClass}
+            >
+              เป็นงาน
+            </button>
+          </div>
+        </div>
+
+        <p className="mt-4 text-xs text-slate-500">หรือเลือกประเภทแล้วกรอกเอง</p>
+        <div className="mt-2 grid grid-cols-2 gap-2">
           {(Object.keys(kindLabel) as InboxKind[]).map((k) => (
             <button
               key={k}
