@@ -53,8 +53,12 @@
 </head>
 <body>
 <!--
-  สไลด์ 6 แผ่น: ← → / เว้นวรรค เปลี่ยนแผ่น · F เต็มจอ
-  ช่องสีเหลืองประ = ข้อมูลจริงที่ต้องเติม (ค้นหา "ใส่" แล้วแทนที่ก่อนฉายจริง) ห้ามปล่อยให้เหลือบนเวที
+  สไลด์ 6 แผ่น ตรงกับ script-3min.md: ← → / เว้นวรรค เปลี่ยนแผ่น · F เต็มจอ
+  ช่องสีเหลืองประ = ข้อมูลจริงที่ต้องเติม ใช้ชื่อช่องเดียวกับสคริปต์:
+    N จำนวนผู้สัมภาษณ์ · X คนที่เคยลืม · Q คำพูดจริง · T คนที่ลองใช้ · M/S เวลากลาง (มือ/สแกน, วินาที)
+    C ครั้งที่ AI อ่านถูกครบ/ครั้งที่ลอง · F สิ่งที่เขางง/สิ่งที่แก้ · P คนที่จะใช้จริง/จำนวนสัปดาห์
+  ค่าตัวเลขต้องมาจาก evidence-sheet.md · ห้ามปล่อยช่อง [..] ค้างบนเวที (ค้นหา "[" ก่อนฉาย)
+  ถ้า S ไม่น้อยกว่า M จริง: เปลี่ยนแผ่น 5 ตามบทสำรองในสคริปต์ (ไม่อ้างว่าเร็วกว่า)
 -->
 <div class="deck" id="deck">
 
@@ -74,9 +78,10 @@
       <div class="card"><b>ประกาศกิจกรรม</b><p>อยู่ในรูปภาพ</p></div>
     </div>
     <div class="grid g2 rise" style="margin-top:3vh">
-      <div class="card"><b>สัมภาษณ์</b><div class="big"><span class="fill">[__]</span> คน</div></div>
-      <div class="card"><b>เคยพลาดเพราะข้อมูลกระจาย</b><div class="big"><span class="fill">[__ ใน __]</span></div></div>
+      <div class="card"><b>สัมภาษณ์</b><div class="big"><span class="fill">[N]</span> คน</div></div>
+      <div class="card"><b>เคยลืมกำหนดส่ง/นัด เพราะข้อมูลกระจาย</b><div class="big"><span class="fill">[X]</span> ใน <span class="fill">[N]</span> คน</div></div>
     </div>
+    <p class="rise" style="margin-top:2.5vh;font-style:italic">“<span class="fill">[Q]</span>”</p>
     <div class="crit">ก ปัญหาและประโยชน์ · 20</div>
   </section>
 
@@ -84,10 +89,10 @@
     <span class="tag rise">Design Thinking · เกณฑ์ ก</span>
     <h2 class="rise">เล่าเป็น<span class="grad">หลักฐาน</span> ไม่ใช่ทฤษฎี</h2>
     <div class="grid g4 rise">
-      <div class="card"><b>Empathize</b><p>คุย <span class="fill">[__]</span> คน <span class="fill">[กลุ่ม]</span></p></div>
-      <div class="card"><b>Define</b><p>เขาต้องการ <span class="fill">[…]</span> เพราะ <span class="fill">[…]</span></p></div>
-      <div class="card"><b>Prototype</b><p>ลอง <span class="fill">[__]</span> แบบ เลือกแบบนี้เพราะ <span class="fill">[…]</span></p></div>
-      <div class="card"><b>Test</b><p>ให้ <span class="fill">[__]</span> คนลอง แก้ <span class="fill">[…]</span></p></div>
+      <div class="card"><b>Empathize</b><p>สัมภาษณ์ <span class="fill">[N]</span> คน คนละ 10 นาที</p></div>
+      <div class="card"><b>Define</b><p>ต้องการเห็นงานวันนี้ <b>ในที่เดียว</b> เพราะข้อมูลกระจายหลายแอป</p></div>
+      <div class="card"><b>Prototype</b><p>หน้าแรกเหลือ <b>4 การ์ด</b> กดต่อได้ · เมนูล่าง <b>7 → 5</b> แท็บ</p></div>
+      <div class="card"><b>Test</b><p>ให้ <span class="fill">[T]</span> คนลอง เขางง <span class="fill">[F]</span> → เราแก้ <span class="fill">[F]</span></p></div>
     </div>
     <div class="crit">ก ปัญหาและประโยชน์ · 20</div>
   </section>
@@ -97,7 +102,7 @@
     <h2 class="rise">▶ ดูระบบทำงานตั้งแต่ต้นจนจบ <span class="grad">60 วินาที</span></h2>
     <div class="card rise pulse" style="text-align:center;padding:8vh 2vw">
       <div class="big" style="font-size:clamp(40px,7vw,100px)">▶</div>
-      <p class="sub">เล่นคลิป <span class="fill">[ชื่อไฟล์ RAISE2-__-__-MyToday.mp4]</span></p>
+      <p class="sub">เล่นคลิป <span class="fill">[ไฟล์ RAISE2-ลำดับที่-ชื่อเล่นEN-MyToday.mp4]</span></p>
     </div>
     <p class="sub rise">Dashboard 4 การ์ด → ⚡ สแกนโปสเตอร์ → Timeline</p>
     <div class="crit">ข ระบบใช้งานได้จริง · 30 &nbsp;|&nbsp; ค การใช้ AI · 15</div>
@@ -113,25 +118,25 @@
         <p style="margin-top:1vh"><span class="pill p-ok">ผู้ใช้ตรวจ+กดบันทึกเอง</span><span class="pill p-ok">ไม่เก็บรูป</span><span class="pill p-ok">คีย์ AI อยู่ฝั่งเซิร์ฟเวอร์</span></p>
       </div>
       <div class="card">
-        <b>เวลาเพิ่มกิจกรรม (วัดจริง <span class="fill">[__]</span> คน)</b>
-        <div class="big"><span class="fill">[__]</span> → <span class="fill">[__]</span> วิ</div>
-        <p class="sub">ด้วยมือ → สแกนโปสเตอร์</p>
+        <b>เวลาเพิ่มกิจกรรม · ค่ากลางจาก <span class="fill">[T]</span> คน</b>
+        <div class="big"><span class="fill">[M]</span> → <span class="fill">[S]</span> วิ</div>
+        <p class="sub">ด้วยมือ → สแกนโปสเตอร์ · AI อ่านถูกครบ <span class="fill">[C]</span></p>
       </div>
     </div>
-    <p class="sub rise"><span class="pill p-no">ระวัง</span>รูปอาจมีข้อมูลส่วนบุคคล · ต้องล็อกอินก่อนใช้</p>
+    <p class="sub rise"><span class="pill p-no">ระวัง</span>รูปอาจมีข้อมูลส่วนบุคคล · รูปถูกส่งให้ Google Gemini วิเคราะห์ · ต้องล็อกอินก่อนใช้</p>
     <div class="crit">ค การใช้ AI · 15 &nbsp;|&nbsp; ก ปัญหาและประโยชน์ · 20</div>
   </section>
 
   <section class="slide">
     <span class="tag rise">ใช้ต่อ + ปิด · เกณฑ์ ง · จ</span>
-    <h2 class="rise">ก้าวต่อไป: <span class="grad"><span class="fill">[ทาง ก องค์กร / ทาง ข ธุรกิจ — เลือกทางเดียว]</span></span></h2>
+    <h2 class="rise">ก้าวต่อไป: <span class="grad">ใช้จริงในกลุ่มเดียวกับที่สัมภาษณ์</span></h2>
     <div class="grid g3 rise">
-      <div class="card"><b>ใคร</b><p><span class="fill">[กลุ่มผู้ใช้]</span></p></div>
-      <div class="card"><b>ได้อะไร / จ่ายอย่างไร</b><p><span class="fill">[ประหยัด __ / แผนราคา]</span></p></div>
-      <div class="card"><b>ก้าวแรก</b><p><span class="fill">[ทำอะไร ภายในเมื่อไร]</span></p></div>
+      <div class="card"><b>ใคร</b><p>กลุ่มที่สัมภาษณ์ <span class="fill">[P]</span> คน</p></div>
+      <div class="card"><b>นานเท่าไร</b><p><span class="fill">[P]</span> สัปดาห์</p></div>
+      <div class="card"><b>วัดอะไร</b><p>คนเปิดแอปทุกวัน · รายการที่ลืมลดลงไหม</p></div>
     </div>
     <p class="rise" style="margin-top:3vh">เหลือคำถามเดียวทุกเช้า: <b class="grad">วันนี้ต้องทำอะไร</b></p>
-    <p class="sub rise">สิ่งที่ขอ: <span class="fill">[สิ่งเดียว]</span></p>
+    <p class="sub rise">สิ่งที่ขอ: <b>ผู้ร่วมทดลองใช้อีก 10 คน</b></p>
     <div class="crit">ง การนำไปใช้ต่อ · 15 &nbsp;|&nbsp; จ การนำเสนอ · 20</div>
   </section>
 
