@@ -12,6 +12,7 @@ export interface SmartCaptureExtractedFields {
   title?: string
   date?: string
   startTime?: string
+  endTime?: string
   location?: string
 }
 
@@ -73,6 +74,7 @@ export function SmartCaptureModal({ open, user, kind = 'event', onClose, onExtra
       if (data.title) extracted.title = data.title
       if (data.date) extracted.date = data.date
       if (data.startTime) extracted.startTime = data.startTime
+      if (data.endTime) extracted.endTime = data.endTime
       if (data.location) extracted.location = data.location
       onExtracted(extracted)
     } catch (err) {

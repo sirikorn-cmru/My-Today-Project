@@ -24,20 +24,23 @@ interface ExtractedEventFields {
   title?: string
   date?: string
   startTime?: string
+  endTime?: string
   location?: string
 }
 
 const EXTRACTION_PROMPT = `You are extracting event details from an image (e.g. a poster, invitation, or announcement).
-Read the image and extract, if present: the event title, the date (in YYYY-MM-DD format), the start time (in 24-hour HH:MM format), and the location.
-Respond ONLY with a JSON object with keys "title", "date", "startTime", "location" — use an empty string "" for any field you cannot confidently determine. Do not guess a date/time/location if it is not clearly stated in the image. Do not include any other text.`
+Read the image and extract, if present: the event title, the date (in YYYY-MM-DD format), the start time (in 24-hour HH:MM format), the end time (in 24-hour HH:MM format), and the location.
+Respond ONLY with a JSON object with keys "title", "date", "startTime", "endTime", "location" — use an empty string "" for any field you cannot confidently determine. Do not guess a date/time/location if it is not clearly stated in the image. Do not include any other text.`
 
-async function callGemini(imageBase64: string, mimeType: string): Promise<ExtractedEventFields> {
+export async function callGemini(imageBase64: string, mimeType: string): Promise<ExtractedEventFields> {
   const apiKey = process.env.GEMINI_API_KEY
   if (!apiKey) throw new Error('GEMINI_API_KEY is not configured')
 
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent?key=${apiKey}`,
-    {
+  // gemini-3.6-flash "thinks" at a medium level by default, which adds seconds to a task as simple as
+  // reading a poster. MINIMAL is the lowest level the docs list for this model. If Gemini ever rejects
+  // that field (400), retry once without it so the feature never breaks over a speed tweak.
+  const requestFor = (generationConfig: Record<string, unknown>) =>
+    fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent?key=${apiKey}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -49,10 +52,15 @@ async function callGemini(imageBase64: string, mimeType: string): Promise<Extrac
             ],
           },
         ],
-        generationConfig: { responseMimeType: 'application/json' },
+        generationConfig,
       }),
-    },
-  )
+    })
+
+  let res = await requestFor({ responseMimeType: 'application/json', thinkingConfig: { thinkingLevel: 'MINIMAL' } })
+  if (res.status === 400) {
+    console.warn('smart-capture: Gemini rejected thinkingConfig, retrying without it', (await res.text()).slice(0, 200))
+    res = await requestFor({ responseMimeType: 'application/json' })
+  }
 
   if (!res.ok) {
     const body = await res.text()
@@ -60,7 +68,8 @@ async function callGemini(imageBase64: string, mimeType: string): Promise<Extrac
   }
 
   const data = await res.json()
-  const text: string | undefined = data?.candidates?.[0]?.content?.parts?.[0]?.text
+  const parts: Array<{ text?: string; thought?: boolean }> = data?.candidates?.[0]?.content?.parts ?? []
+  const text: string | undefined = parts.find((p) => typeof p.text === 'string' && !p.thought)?.text
   if (!text) throw new Error('Gemini returned no content')
 
   let parsed: ExtractedEventFields
@@ -73,6 +82,7 @@ async function callGemini(imageBase64: string, mimeType: string): Promise<Extrac
     title: typeof parsed.title === 'string' ? parsed.title : '',
     date: typeof parsed.date === 'string' ? parsed.date : '',
     startTime: typeof parsed.startTime === 'string' ? parsed.startTime : '',
+    endTime: typeof parsed.endTime === 'string' ? parsed.endTime : '',
     location: typeof parsed.location === 'string' ? parsed.location : '',
   }
 }
@@ -101,10 +111,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return
   }
 
+  const started = Date.now()
   try {
     const extracted = await callGemini(imageBase64, mimeType)
-    res.status(200).json(extracted)
+    const ms = Date.now() - started
+    console.log(`smart-capture: ok in ${ms} ms, payload ${Math.round(imageBase64.length / 1024)} KB base64`)
+    // `ms` lets a tester read the server-side time in the browser's Network tab without Vercel log access
+    res.status(200).json({ ...extracted, ms })
   } catch (err) {
+    console.error(`smart-capture: failed after ${Date.now() - started} ms`, err instanceof Error ? err.message : err)
     res.status(502).json({
       error: 'วิเคราะห์รูปภาพไม่สำเร็จ ลองใหม่อีกครั้งหรือกรอกฟอร์มเอง',
       detail: err instanceof Error ? err.message : String(err),
