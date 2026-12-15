@@ -56,10 +56,18 @@ export async function callGemini(imageBase64: string, mimeType: string): Promise
       }),
     })
 
-  let res = await requestFor({ responseMimeType: 'application/json', thinkingConfig: { thinkingLevel: 'MINIMAL' } })
+  let config: Record<string, unknown> = { responseMimeType: 'application/json', thinkingConfig: { thinkingLevel: 'MINIMAL' } }
+  let res = await requestFor(config)
   if (res.status === 400) {
     console.warn('smart-capture: Gemini rejected thinkingConfig, retrying without it', (await res.text()).slice(0, 200))
-    res = await requestFor({ responseMimeType: 'application/json' })
+    config = { responseMimeType: 'application/json' }
+    res = await requestFor(config)
+  }
+  // 500/503 from Gemini are usually momentary overload — one quick retry turns many of those into a success
+  if (res.status === 500 || res.status === 503) {
+    console.warn(`smart-capture: Gemini returned ${res.status}, retrying once`)
+    await new Promise((resolve) => setTimeout(resolve, 700))
+    res = await requestFor(config)
   }
 
   if (!res.ok) {

@@ -48,6 +48,9 @@ export function SmartCaptureModal({ open, user, kind = 'event', onClose, onExtra
 
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
+    // Clear the input so picking the SAME poster again after a failed scan still fires onChange
+    // (browsers don't re-emit change for an unchanged selection, which made "try again" a dead end)
+    e.target.value = ''
     if (!file || !user) return
     setStatus('analyzing')
     setError(null)
