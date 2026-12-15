@@ -32,6 +32,15 @@ const EXTRACTION_PROMPT = `You are extracting event details from an image (e.g. 
 Read the image and extract, if present: the event title, the date (in YYYY-MM-DD format), the start time (in 24-hour HH:MM format), the end time (in 24-hour HH:MM format), and the location.
 Respond ONLY with a JSON object with keys "title", "date", "startTime", "endTime", "location" — use an empty string "" for any field you cannot confidently determine. Do not guess a date/time/location if it is not clearly stated in the image. Do not include any other text.`
 
+// Each Gemini attempt is cut after this long. Two attempts (10 s + 10 s) still fit inside the 30 s function limit.
+const ATTEMPT_TIMEOUT_MS = 10_000
+
+export class GeminiTimeoutError extends Error {
+  constructor() {
+    super('Gemini did not answer in time')
+  }
+}
+
 export async function callGemini(imageBase64: string, mimeType: string): Promise<ExtractedEventFields> {
   const apiKey = process.env.GEMINI_API_KEY
   if (!apiKey) throw new Error('GEMINI_API_KEY is not configured')
@@ -39,44 +48,62 @@ export async function callGemini(imageBase64: string, mimeType: string): Promise
   // gemini-3.6-flash "thinks" at a medium level by default, which adds seconds to a task as simple as
   // reading a poster. MINIMAL is the lowest level the docs list for this model. If Gemini ever rejects
   // that field (400), retry once without it so the feature never breaks over a speed tweak.
-  const requestFor = (generationConfig: Record<string, unknown>) =>
-    fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent?key=${apiKey}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [
-          {
-            parts: [
-              { text: EXTRACTION_PROMPT },
-              { inline_data: { mime_type: mimeType, data: imageBase64 } },
-            ],
-          },
-        ],
-        generationConfig,
-      }),
-    })
+  //
+  // A normal call finishes in ~5 s, but the occasional one hangs far past the function limit. Waiting
+  // longer never helps those, so each attempt is cut at ATTEMPT_TIMEOUT_MS and retried once — the
+  // second request usually returns quickly. The body is read inside the attempt so the timeout also
+  // covers a response that starts and then stalls.
+  const send = async (generationConfig: Record<string, unknown>): Promise<{ status: number; body: string } | null> => {
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent?key=${apiKey}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(ATTEMPT_TIMEOUT_MS),
+        body: JSON.stringify({
+          contents: [
+            {
+              parts: [
+                { text: EXTRACTION_PROMPT },
+                { inline_data: { mime_type: mimeType, data: imageBase64 } },
+              ],
+            },
+          ],
+          generationConfig,
+        }),
+      })
+      return { status: res.status, body: await res.text() }
+    } catch (err) {
+      if (err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError')) return null
+      throw err
+    }
+  }
 
   let config: Record<string, unknown> = { responseMimeType: 'application/json', thinkingConfig: { thinkingLevel: 'MINIMAL' } }
-  let res = await requestFor(config)
-  if (res.status === 400) {
-    console.warn('smart-capture: Gemini rejected thinkingConfig, retrying without it', (await res.text()).slice(0, 200))
+  let res = await send(config)
+  if (res?.status === 400) {
+    console.warn('smart-capture: Gemini rejected thinkingConfig, retrying without it', res.body.slice(0, 200))
     config = { responseMimeType: 'application/json' }
-    res = await requestFor(config)
+    res = await send(config)
   }
-  // 500/503 from Gemini are usually momentary overload — one quick retry turns many of those into a success
-  if (res.status === 500 || res.status === 503) {
-    console.warn(`smart-capture: Gemini returned ${res.status}, retrying once`)
-    await new Promise((resolve) => setTimeout(resolve, 700))
-    res = await requestFor(config)
+  // timeout, or a 500/503 (usually momentary overload): one quick retry
+  if (!res || res.status === 500 || res.status === 503) {
+    console.warn(`smart-capture: ${res ? `Gemini returned ${res.status}` : 'attempt timed out'}, retrying once`)
+    if (res) await new Promise((resolve) => setTimeout(resolve, 700))
+    res = await send(config)
+  }
+  if (!res) throw new GeminiTimeoutError()
+
+  if (res.status < 200 || res.status >= 300) {
+    throw new Error(`Gemini API error (${res.status}): ${res.body.slice(0, 300)}`)
   }
 
-  if (!res.ok) {
-    const body = await res.text()
-    throw new Error(`Gemini API error (${res.status}): ${body.slice(0, 300)}`)
+  let data: { candidates?: Array<{ content?: { parts?: Array<{ text?: string; thought?: boolean }> } }> }
+  try {
+    data = JSON.parse(res.body)
+  } catch {
+    throw new Error('Gemini returned a non-JSON response')
   }
-
-  const data = await res.json()
-  const parts: Array<{ text?: string; thought?: boolean }> = data?.candidates?.[0]?.content?.parts ?? []
+  const parts = data?.candidates?.[0]?.content?.parts ?? []
   const text: string | undefined = parts.find((p) => typeof p.text === 'string' && !p.thought)?.text
   if (!text) throw new Error('Gemini returned no content')
 
@@ -128,6 +155,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     res.status(200).json({ ...extracted, ms })
   } catch (err) {
     console.error(`smart-capture: failed after ${Date.now() - started} ms`, err instanceof Error ? err.message : err)
+    if (err instanceof GeminiTimeoutError) {
+      res.status(504).json({ error: 'AI ใช้เวลานานเกินไป ลองใหม่หรือกรอกเอง' })
+      return
+    }
     res.status(502).json({
       error: 'วิเคราะห์รูปภาพไม่สำเร็จ ลองใหม่อีกครั้งหรือกรอกฟอร์มเอง',
       detail: err instanceof Error ? err.message : String(err),
