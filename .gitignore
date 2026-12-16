@@ -37,3 +37,6 @@ firestore-debug.log
 
 # Obsidian workspace config at repo root (not the vault's own .docs/.obsidian/, which is tracked)
 /.obsidian/
+
+# Demo Day clip (large video, not source) - submitted separately
+/pitch/RAISE2-SIRIKORN-MyToday.mp4
