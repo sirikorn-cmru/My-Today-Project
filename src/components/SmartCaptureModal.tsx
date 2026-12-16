@@ -41,6 +41,8 @@ const SCAN_TIMEOUT_MS = 45_000
 export function SmartCaptureModal({ open, user, kind = 'event', onClose, onExtracted, onManualFallback }: SmartCaptureModalProps) {
   const [status, setStatus] = useState<'idle' | 'analyzing' | 'error'>('idle')
   const [error, setError] = useState<string | null>(null)
+  // Server-side reason for a 502 (e.g. "Gemini API error (429)…"), shown small so a failed scan can be diagnosed
+  const [errorDetail, setErrorDetail] = useState<string | null>(null)
 
   if (!open) return null
 
@@ -54,6 +56,7 @@ export function SmartCaptureModal({ open, user, kind = 'event', onClose, onExtra
     if (!file || !user) return
     setStatus('analyzing')
     setError(null)
+    setErrorDetail(null)
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), SCAN_TIMEOUT_MS)
     try {
@@ -70,7 +73,10 @@ export function SmartCaptureModal({ open, user, kind = 'event', onClose, onExtra
         setStatus('error')
         if (res.status === 413) setError('รูปใหญ่เกินไป ลองใช้รูปที่เล็กลงหรือกรอกเอง')
         else if (res.status === 504) setError('AI ใช้เวลานานเกินไป ลองใหม่หรือกรอกเอง')
-        else setError(data?.error ?? 'วิเคราะห์รูปภาพไม่สำเร็จ')
+        else {
+          setError(data?.error ?? 'วิเคราะห์รูปภาพไม่สำเร็จ')
+          if (typeof data?.detail === 'string' && data.detail) setErrorDetail(data.detail.slice(0, 240))
+        }
         return
       }
       const extracted: SmartCaptureExtractedFields = {}
@@ -133,6 +139,9 @@ export function SmartCaptureModal({ open, user, kind = 'event', onClose, onExtra
           {status === 'error' && error && (
             <div role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700 ring-1 ring-rose-200">
               {error}
+              {errorDetail && (
+                <p className="mt-2 break-words text-xs text-rose-600/80">สาเหตุ (จากเซิร์ฟเวอร์): {errorDetail}</p>
+              )}
             </div>
           )}
 

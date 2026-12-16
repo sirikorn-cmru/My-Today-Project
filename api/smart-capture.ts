@@ -122,6 +122,10 @@ export async function callGemini(imageBase64: string, mimeType: string): Promise
   }
 }
 
+function redactSecrets(text: string): string {
+  return text.replace(/AIza[0-9A-Za-z_-]{20,}/g, '[redacted]').replace(/([?&]key=)[^&\s"']+/gi, '$1[redacted]')
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' })
@@ -161,7 +165,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
     res.status(502).json({
       error: 'วิเคราะห์รูปภาพไม่สำเร็จ ลองใหม่อีกครั้งหรือกรอกฟอร์มเอง',
-      detail: err instanceof Error ? err.message : String(err),
+      // The client shows this under the error box so a failed scan can be diagnosed without Vercel logs.
+      // The Gemini key travels in the request URL, so strip anything key-shaped before it leaves the server.
+      detail: redactSecrets(err instanceof Error ? err.message : String(err)),
     })
   }
 }
