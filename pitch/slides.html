@@ -23,7 +23,7 @@
   .tag { align-self: flex-start; font-size: clamp(12px, 1.4vw, 18px); letter-spacing: .08em; text-transform: uppercase;
          color: var(--lime); border: 1.5px solid var(--lime); border-radius: 999px; padding: .3em .9em; margin-bottom: 2.5vh; }
   h1 { font-size: clamp(36px, 6.4vw, 92px); line-height: 1.1; letter-spacing: -.01em; }
-  h2 { font-size: clamp(28px, 4.4vw, 64px); line-height: 1.15; margin-bottom: 3vh; }
+  h2 { font-size: clamp(28px, 4.4vw, 64px); line-height: 1.15; margin-bottom: 3vh; text-wrap: balance; }
   p, li { font-size: clamp(16px, 2.1vw, 30px); line-height: 1.5; color: #dbe4f3; }
   .grad { background: linear-gradient(90deg, var(--blue), var(--indigo), #a78bfa); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .sub { color: var(--soft); margin-top: 2vh; }
@@ -49,6 +49,18 @@
   @keyframes pulse { 50% { transform: scale(1.04); } }
   @media (prefers-reduced-motion: reduce) { .slide, .slide .rise { transition: none; animation: none !important; opacity: 1; transform: none; } }
   @media (max-width: 700px) { .g2, .g3, .g4 { grid-template-columns: 1fr; } }
+  /* print / Save as PDF: all 6 slides, one per 16:9 page, no animation (Ctrl+P -> Save as PDF, Background graphics on) */
+  @page { size: 1280px 720px; margin: 0; }
+  @media print {
+    html, body { height: auto; overflow: visible; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .deck { position: static; width: auto; height: auto; }
+    .slide { position: relative; width: 1280px; height: 720px; opacity: 1 !important; transform: none !important; pointer-events: none;
+             transition: none; break-after: page; page-break-after: always; overflow: hidden; }
+    .slide:last-child { break-after: auto; page-break-after: auto; }
+    .slide .rise { opacity: 1 !important; transform: none !important; animation: none !important; }
+    .pulse { animation: none !important; }
+    .nav, .hint { display: none !important; }
+  }
 </style>
 </head>
 <body>
@@ -71,7 +83,7 @@
 
   <section class="slide">
     <span class="tag rise">ปัญหา · เกณฑ์ ก</span>
-    <h2 class="rise">คนไม่ได้ขาดแอป <span class="grad">แต่ข้อมูลชีวิตกระจายเกินไป</span></h2>
+    <h2 class="rise">คนไม่ได้ขาดแอป<br><span class="grad">แต่ข้อมูลชีวิตกระจายเกินไป</span></h2>
     <div class="grid g3 rise">
       <div class="card"><b>กำหนดส่ง</b><p>อยู่ในแชต</p></div>
       <div class="card"><b>นัดหมาย</b><p>อยู่ในปฏิทิน</p></div>
