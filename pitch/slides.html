@@ -60,6 +60,7 @@
     .slide .rise { opacity: 1 !important; transform: none !important; animation: none !important; }
     .pulse { animation: none !important; }
     .nav, .hint { display: none !important; }
+    video { display: none !important; }
   }
 </style>
 </head>
@@ -111,10 +112,11 @@
 
   <section class="slide">
     <span class="tag rise">ระบบจริง</span>
-    <h2 class="rise">▶ ดูระบบทำงานตั้งแต่ต้นจนจบ <span class="grad">60 วินาที</span></h2>
-    <div class="card rise pulse" style="text-align:center;padding:8vh 2vw">
-      <div class="big" style="font-size:clamp(40px,7vw,100px)">▶</div>
-      <p class="sub">เล่นคลิป <span>RAISE2-SIRIKORN-MyToday.mp4</span></p>
+    <h2 class="rise">▶ ดูระบบทำงานตั้งแต่ต้นจนจบ <span class="grad">50 วินาที</span></h2>
+    <div class="card rise" style="text-align:center;padding:2vh 2vw">
+      <video id="clip" controls preload="metadata" poster="clip/card-open.png" src="RAISE2-SIRIKORN-MyToday.mp4"
+             style="display:block;margin:0 auto;max-width:100%;max-height:42vh;border-radius:12px;background:#000"></video>
+      <p class="sub" style="margin-top:1vh">▶ กดเล่นคลิป หรือ <a href="https://drive.google.com/file/d/1F8jgdG8LqhhDyd4WMlN4VAbPTV5ShZ3b/view?usp=sharing" style="color:var(--blue)">ดูออนไลน์บน Google Drive</a></p>
     </div>
     <p class="sub rise">Dashboard 4 การ์ด → ⚡ สแกนโปสเตอร์ → Inbox → ปฏิทิน</p>
     <div class="crit">ข ระบบใช้งานได้จริง · 30 &nbsp;|&nbsp; ค การใช้ AI · 15</div>
@@ -166,10 +168,12 @@
   function go(n) {
     i = Math.max(0, Math.min(slides.length - 1, n));
     slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    const clip = document.getElementById('clip'); if (clip && !clip.paused) clip.pause();
     bar.style.width = ((i + 1) / slides.length) * 100 + '%';
     history.replaceState(null, '', '#' + (i + 1));
   }
   document.addEventListener('keydown', (e) => {
+    if (e.target && e.target.tagName === 'VIDEO' && [' ', 'Enter'].includes(e.key)) return; // let the player handle play/pause
     if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(i + 1); }
     else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(i - 1); }
     else if (e.key === 'Home') go(0);
