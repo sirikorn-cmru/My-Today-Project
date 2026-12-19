@@ -40,3 +40,6 @@ firestore-debug.log
 
 # Demo Day clip (large video, not source) - submitted separately
 /pitch/RAISE2-SIRIKORN-MyToday.mp4
+
+# Portable Demo Day bundle (contains the large mp4) - copy to USB, never commit
+/pitch/demo-package/
